@@ -1,0 +1,50 @@
+/* --- Letter Boxed ------------------------------------------------------------
+   The board is SVG colored through these variables: the box and the lines of
+   finished words take the accent, the word being built the selection color. */
+:root, :root [data-mode], html[data-mode] {
+  --lb-red: var(--om-accent) !important;
+  --lb-darker-red: var(--om-accent) !important;
+  --lb-dark-red: rgba(var(--om-accent-rgb), 0.85) !important;
+  --lb-light-red: rgba(var(--om-accent-rgb), 0.3) !important;
+  --lb-pink: var(--om-selection) !important;
+  --bg-lb: var(--om-background) !important;
+  --text-lb: var(--om-accent) !important;
+  --text-lb-temporary: var(--om-foreground) !important;
+  --text-lb-complete-temporary: var(--om-accent) !important;
+  --bg-lb-temporary: var(--om-selection) !important;
+  --stroke-lb: var(--om-accent) !important;
+  --stroke-lb-complete: rgba(var(--om-accent-rgb), 0.45) !important;
+  --stroke-lb-temporary: var(--om-light-foreground) !important;
+  --stroke-lb-complete-temporary: var(--om-foreground) !important;
+}
+
+[class*="lb-"], #letter-boxed-container, .lb-game {
+  border-radius: 0 !important;
+}
+.lb-square, [class*="lb-square"] rect, svg rect.lb-square {
+  fill: var(--om-dark-background) !important;
+  stroke: var(--om-foreground) !important;
+}
+.lb-letter, svg text.lb-letter, [class*="lb-letter"] {
+  fill: var(--om-foreground) !important;
+  color: var(--om-foreground) !important;
+  font-family: var(--om-font) !important;
+}
+.lb-letter.lb-letter--used, [class*="lb-letter"][class*="used"] { fill: rgba(var(--om-foreground-rgb), 0.45) !important; }
+.lb-letter.lb-letter--active, [class*="lb-letter"][class*="active"] { fill: var(--om-accent) !important; }
+svg circle[class*="lb-"] { fill: var(--om-background) !important; stroke: var(--om-foreground) !important; }
+svg circle[class*="lb-"][class*="used"], svg circle[class*="lb-"][class*="active"] { fill: var(--om-accent) !important; stroke: var(--om-accent) !important; }
+
+.lb-word-input, [class*="lb-word-input"], [class*="lb-input"] {
+  color: var(--om-foreground) !important;
+  border-color: var(--om-accent) !important;
+  caret-color: var(--om-accent);
+}
+.lb-prev-words, [class*="lb-prev-words"], [class*="lb-solution"] { color: var(--om-light-foreground) !important; }
+.lb-button, [class*="lb-button"], .letter-boxed-button {
+  border-radius: 0 !important;
+  border: 1px solid rgba(var(--om-foreground-rgb), 0.4) !important;
+  background-color: rgba(var(--om-foreground-rgb), 0.04) !important;
+  color: var(--om-foreground) !important;
+}
+[class*="lb-message"], [class*="lb-toast"] { background: var(--om-accent) !important; color: var(--om-background) !important; border-radius: 0 !important; }

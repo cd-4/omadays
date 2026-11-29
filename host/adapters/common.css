@@ -1,0 +1,51 @@
+/* Shared by every game page. The --om-* variables are set on <html> from the
+   current Omarchy theme (see common.js); each also has an -rgb twin for
+   rgba(). Adapters map the site's own colors onto these. */
+
+html, body {
+  background: var(--om-background) !important;
+  color: var(--om-foreground) !important;
+  color-scheme: dark;
+}
+
+html[data-om-mode="light"], html[data-om-mode="light"] body { color-scheme: light; }
+
+/* The theme's font everywhere, except icon fonts, SVG text, and elements that
+   set their own font inline (sites do that for icon glyphs). */
+body, body :where(*:not(svg):not(svg *):not([class*="icon" i]):not([class*="Icon"]):not(i):not(.material-symbols-outlined):not([style*="font-family"])) {
+  font-family: var(--om-font) !important;
+}
+
+::selection { background: var(--om-selection); color: var(--om-foreground); }
+
+a { color: var(--om-accent); }
+
+* { scrollbar-color: rgba(var(--om-foreground-rgb), 0.25) transparent; scrollbar-width: thin; }
+
+input, textarea, select {
+  background: var(--om-dark-background) !important;
+  color: var(--om-foreground) !important;
+  border-color: rgba(var(--om-foreground-rgb), 0.3) !important;
+  caret-color: var(--om-accent);
+}
+
+/* The keyboard cursor om.cursor() moves around. Foreground, not accent, so it
+   still shows on an accent-filled selected item. */
+[data-om-cursor] {
+  outline: 2px solid var(--om-foreground) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(var(--om-foreground-rgb), 0.18) !important;
+}
+
+/* Not on containers a site focuses from script (dialogs, cards). */
+:focus-visible:not([tabindex="-1"]) {
+  outline: 2px solid var(--om-accent) !important;
+  outline-offset: 2px;
+}
+
+/* Ads, cookie walls' empty frames, app-store nags. */
+iframe[src*="doubleclick"], iframe[src*="googlesyndication"], iframe[id^="google_ads"],
+[id^="google_ads"], .adsbygoogle, [class*="ad-slot" i], [id*="ad-slot" i],
+[class^="ad-container"], [data-testid*="ad-container" i] {
+  display: none !important;
+}

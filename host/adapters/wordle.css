@@ -1,0 +1,31 @@
+/* --- Wordle ------------------------------------------------------------ */
+
+/* Tiles and keys: square, Omarchy-flat, colored by state. */
+[data-testid="tile"], [class*="Tile-module_tile"] {
+  border-radius: 0 !important;
+  border-color: rgba(var(--om-foreground-rgb), 0.18) !important;
+  color: var(--om-foreground) !important;
+}
+[data-testid="tile"][data-state="tbd"], [class*="Tile-module_tile"][data-state="tbd"] {
+  border-color: rgba(var(--om-foreground-rgb), 0.55) !important;
+}
+[data-testid="tile"][data-state="correct"], [class*="Tile-module_tile"][data-state="correct"] {
+  background-color: var(--om-green) !important; border-color: var(--om-green) !important; color: var(--oma-on-green) !important;
+}
+[data-testid="tile"][data-state="present"], [class*="Tile-module_tile"][data-state="present"] {
+  background-color: var(--om-yellow) !important; border-color: var(--om-yellow) !important; color: var(--oma-on-yellow) !important;
+}
+[data-testid="tile"][data-state="absent"], [class*="Tile-module_tile"][data-state="absent"] {
+  background-color: var(--om-lighter-background) !important; border-color: var(--om-lighter-background) !important;
+  color: rgba(var(--om-foreground-rgb), 0.7) !important;
+}
+
+button[data-key] {
+  border-radius: 0 !important;
+  background-color: rgba(var(--om-foreground-rgb), 0.1) !important;
+  color: var(--om-foreground) !important;
+}
+button[data-key][data-state="correct"] { background-color: var(--om-green) !important; color: var(--oma-on-green) !important; }
+button[data-key][data-state="present"] { background-color: var(--om-yellow) !important; color: var(--oma-on-yellow) !important; }
+button[data-key][data-state="absent"] { background-color: var(--om-darker-background) !important; color: rgba(var(--om-foreground-rgb), 0.35) !important; }
+

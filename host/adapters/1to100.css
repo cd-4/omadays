@@ -1,0 +1,112 @@
+/* 1 to 100 (play1to100.com). Its palette is a handful of :root variables
+   plus violet gradients and glows hardcoded on cards and buttons. */
+
+html:root {
+  --ink: var(--om-background) !important;
+  --panel: var(--om-lighter-background) !important;
+  --panel-2: rgba(var(--om-foreground-rgb), 0.08) !important;
+  --line: rgba(var(--om-foreground-rgb), 0.18) !important;
+  --text: var(--om-foreground) !important;
+  --text-dim: rgba(var(--om-foreground-rgb), 0.6) !important;
+  --violet: var(--om-accent) !important;
+  --violet-2: var(--om-accent) !important;
+  --violet-light: var(--om-accent) !important;
+  --green: var(--om-green) !important;
+  --red: var(--om-red) !important;
+  --yellow: var(--om-yellow) !important;
+}
+
+html, body, .shell, .shell.home-active {
+  background: var(--om-background) !important;
+  background-image: none !important;
+  color: var(--om-foreground) !important;
+}
+
+/* Square, flat, no glow: cards and dialogs */
+.qcard, .reveal-card, .panel-card, .final-summary, .round-review, .result-stats-panel,
+.question-stats-panel, .daily-groups-preview, .leaderboard-summary, .menu-dropdown,
+.share-gate-card, .app-download-card, .modal, .rules-card, [class*="modal-card"] {
+  background: var(--om-lighter-background) !important;
+  border: 1px solid rgba(var(--om-foreground-rgb), 0.2) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--om-foreground) !important;
+}
+.qcard { border-color: rgba(var(--om-accent-rgb), 0.5) !important; }
+.modal-backdrop, #appDownloadPrompt, .share-gate { background: rgba(var(--om-darker-background-rgb), 0.75) !important; }
+
+/* Buttons */
+.btn, .small-btn, .pill-btn, .icon-btn, .guess-adjust, .final-action-btn, .final-lb-btn,
+.share-gate-action, .share-gate-play, .bonus-score-back, .menu-item, .back-btn, .result-stat,
+.app-download-action, .question-stats-retry, .result-stats-signup {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.btn-primary, .small-btn, .share-gate-action, .app-download-primary, .result-stats-signup {
+  background: var(--om-accent) !important;
+  color: var(--om-background) !important;
+  border: none !important;
+}
+.btn-secondary, .pill-btn, .icon-btn, .guess-adjust, .final-action-btn, .final-lb-btn,
+.share-gate-play, .bonus-score-back, .back-btn, .app-download-browser, .result-stat {
+  background: rgba(var(--om-foreground-rgb), 0.06) !important;
+  color: var(--om-foreground) !important;
+  border: 1px solid rgba(var(--om-foreground-rgb), 0.25) !important;
+}
+.menu-item { color: var(--om-foreground) !important; background: transparent !important; }
+.menu-item:hover { background: var(--om-selection) !important; }
+
+/* The guess */
+.guess-number, .reveal-points, .num.numeral, .final-total .num { color: var(--om-accent) !important; text-shadow: none !important; }
+.guess-caption, .reveal-label, .lab, .range-ends, .home-date, .home-tagline,
+.question-stats-heading, .result-stats-heading, .final-score-heading, .muted,
+.category-subtitle, .online-subtitle, .final-bottom-caption {
+  color: rgba(var(--om-foreground-rgb), 0.6) !important;
+}
+.qtext, .val, .online-title, .category-title, .final-logo-text { color: var(--om-foreground) !important; }
+.running-badge { background: rgba(var(--om-foreground-rgb), 0.06) !important; color: var(--om-foreground) !important; border-radius: 0 !important; border: 1px solid rgba(var(--om-foreground-rgb), 0.2) !important; }
+.running-badge b { color: var(--om-accent) !important; }
+
+input[type=range] { background: rgba(var(--om-foreground-rgb), 0.18) !important; }
+input[type=range]::-webkit-slider-thumb {
+  background: var(--om-accent) !important;
+  border: 3px solid var(--om-background) !important;
+  box-shadow: 0 0 0 2px var(--om-accent) !important;
+}
+
+/* Top bar: the tick marks and the little logo */
+.ticks span, .ticks i, .tick { background: rgba(var(--om-foreground-rgb), 0.3) !important; }
+.topbar-logo { display: none !important; }
+
+/* Home: the violet app icon becomes the name in the theme's colors. */
+#screen-home .app-icon { display: none !important; }
+#screen-home .home-content::before {
+  content: "1 to 100";
+  color: var(--om-accent);
+  font-size: clamp(56px, 12vh, 96px);
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 12px;
+  white-space: nowrap;
+}
+
+.qlabel {
+  background: rgba(var(--om-accent-rgb), 0.14) !important;
+  color: var(--om-accent) !important;
+  border-radius: 0 !important;
+}
+
+/* Fields (sign in) */
+.field {
+  background: var(--om-dark-background) !important;
+  color: var(--om-foreground) !important;
+  border: 1px solid rgba(var(--om-foreground-rgb), 0.3) !important;
+  border-radius: 0 !important;
+}
+
+.miss-flash { background: rgba(var(--om-red-rgb), 0.25) !important; }
+.status-msg, .copy-feedback, .share-gate-feedback { color: var(--om-foreground) !important; }
+
+/* Nag for the iOS app */
+#appDownloadPrompt { display: none !important; }
+#menuDownloadApp { display: none !important; }

@@ -1,0 +1,58 @@
+/* --- The Mini ------------------------------------------------------------------
+   The grid is SVG: open squares on the raised surface, blocks in the darkest
+   background, the active word in the selection color and the cursor square
+   in the accent. */
+:root, :root [data-mode], html[data-mode] {
+  --mini-blue: var(--om-background) !important;
+  --miniCrosswordBlue: var(--om-background) !important;
+  --bg-mini: var(--om-background) !important;
+  --xd-blue: var(--om-accent) !important;
+}
+
+[class*="xwd__board"], [class*="xwd__layout"], [class*="xwd__center"], .xwd__clue-bar-desktop--bar,
+[class*="xwd__clue-list--wrapper"] { background: var(--om-background) !important; }
+
+rect[class*="xwd__cell--cell"] { fill: var(--om-lighter-background) !important; stroke: rgba(var(--om-foreground-rgb), 0.35) !important; }
+rect[class*="xwd__cell--block"] { fill: var(--om-darker-background) !important; }
+rect[class*="xwd__cell--highlighted"] { fill: var(--om-selection) !important; }
+rect[class*="xwd__cell--related"] { fill: rgba(var(--om-selection-rgb), 0.55) !important; }
+rect[class*="xwd__cell--selected"] { fill: var(--om-accent) !important; }
+[class*="xwd__board"] svg text, g[class*="xwd__cell"] text, [class*="xwd__cell"] text {
+  fill: var(--om-foreground) !important;
+  font-family: var(--om-font) !important;
+}
+g:has(> rect[class*="xwd__cell--selected"]) text { fill: var(--om-background) !important; }
+text[class*="xwd__cell--penciled"] { fill: var(--om-light-foreground) !important; }
+[class*="xwd__cell--revealed"] ~ * , [class*="xwd__cell--checked"] ~ * { fill: var(--om-red) !important; }
+[class*="xwd__board"] svg > rect:first-child, [class*="xwd__board--content"] > svg > rect,
+[class*="xwd__cell"] [class*="xwd__cell--nested"] { stroke: rgba(var(--om-foreground-rgb), 0.5) !important; }
+
+/* Clue bar and clue lists. */
+[class*="xwd__clue-bar"] { color: var(--om-foreground) !important; background: var(--om-selection) !important; border-radius: 0 !important; }
+[class*="xwd__clue-list--title"] { color: var(--om-accent) !important; border-color: rgba(var(--om-foreground-rgb), 0.2) !important; }
+[class*="xwd__clue--li"] { color: var(--om-foreground) !important; border-radius: 0 !important; }
+[class*="xwd__clue--highlighted"] { background: rgba(var(--om-selection-rgb), 0.6) !important; }
+[class*="xwd__clue--selected"] { background: var(--om-selection) !important; border-left: 3px solid var(--om-accent) !important; }
+[class*="xwd__clue--filled"] { color: rgba(var(--om-foreground-rgb), 0.45) !important; }
+[class*="xwd__clue--label"] { color: var(--om-accent) !important; }
+
+/* Toolbar, timer, menus, end-of-puzzle modal. */
+[class*="xwd__toolbar"], [class*="xwd__timer"], [class*="xwd__tool"] {
+  color: var(--om-foreground) !important;
+  background-color: var(--om-background) !important;
+  border-color: rgba(var(--om-foreground-rgb), 0.14) !important;
+}
+[class*="xwd__toolbar"] i, [class*="xwd__toolbar"] [class*="icon"] { filter: invert(var(--om-icon-invert, 0)); }
+html[data-om-mode="dark"] { --om-icon-invert: 0.85; }
+[class*="xwd__menu"], [class*="xwd__modal"] [class*="content"], [class*="xwd__modal--wrapper"] > div {
+  background: var(--om-lighter-background) !important;
+  color: var(--om-foreground) !important;
+  border-radius: 0 !important;
+}
+[class*="xwd__modal--subtle-button"], [class*="xwd__modal"] button {
+  border-radius: 0 !important;
+  border: 1px solid rgba(var(--om-foreground-rgb), 0.4) !important;
+  background: rgba(var(--om-foreground-rgb), 0.04) !important;
+  color: var(--om-foreground) !important;
+}
+[class*="xwd__modal--primary"] { background: var(--om-accent) !important; color: var(--om-background) !important; }

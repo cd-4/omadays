@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "cd-4.omadays",
+  "name": "Omadays",
+  "version": "0.1.0",
+  "author": "cd-4",
+  "license": "MIT",
+  "description": "Daily puzzles in one keyboard-driven popup: the official NYT games, UNTRAVL, Minute Cryptic, Krillion, 1 to 100 and Daily Tens, themed to match Omarchy.",
+  "kinds": [
+    "bar-widget",
+    "service"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "service": "Service.qml"
+  },
+  "barWidget": {
+    "displayName": "Omadays",
+    "description": "Open today's puzzles",
+    "category": "Fun",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

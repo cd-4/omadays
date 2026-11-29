@@ -1,0 +1,79 @@
+/* Minute Cryptic (Next.js + Tailwind). Its colors are fixed Tailwind
+   classes, so each one is remapped to the palette. */
+
+body, main, .bg-mc-blue-dark, .bg-\[\#ADD3FF\] { background-color: var(--om-background) !important; }
+
+/* Cards, the clue panel, sheets. */
+.bg-white, .bg-card, .bg-mc-off-white, .bg-mc-light-gray, .bg-\[\#F4F5F6\] {
+  background-color: var(--om-dark-background) !important;
+}
+.bg-card, .bg-white.rounded-lg, .bg-white.rounded-2xl, [role=dialog] .bg-white {
+  box-shadow: inset 0 0 0 1px rgba(var(--om-foreground-rgb), 0.16) !important;
+}
+
+/* Answer boxes: empty, current, correct, wrong. */
+[aria-label="Puzzle answer"] button { background-color: var(--om-background) !important; color: var(--om-foreground) !important; }
+[aria-label="Puzzle answer"] button.bg-mc-pink,
+[aria-label="Puzzle answer"] button[aria-current="true"] { background-color: var(--om-selection) !important; }
+[aria-label="Puzzle answer"] button.bg-mc-green { background-color: var(--om-green) !important; color: var(--om-background) !important; }
+[aria-label="Puzzle answer"] button.bg-mc-red { background-color: var(--om-red) !important; color: var(--om-background) !important; }
+[aria-label="Puzzle answer"] button.bg-mc-yellow { background-color: var(--om-yellow) !important; color: var(--om-background) !important; }
+
+/* Accent fills: primary buttons and highlights. */
+.bg-mc-pink { background-color: var(--om-accent) !important; }
+.bg-mc-pink, .bg-mc-pink * { color: var(--om-background) !important; }
+.bg-mc-yellow { background-color: var(--om-yellow) !important; }
+.bg-mc-yellow, .bg-mc-yellow * { color: var(--om-background) !important; }
+.bg-mc-blue { background-color: var(--om-lighter-background) !important; }
+.bg-mc-green { background-color: var(--om-green) !important; }
+.bg-mc-red { background-color: var(--om-red) !important; }
+.bg-mc-gray, .bg-mc-secondary { background-color: var(--om-muted) !important; }
+/* Underline-style highlighters behind words ("sign in", streak text). */
+.absolute.bg-mc-pink, .absolute.bg-mc-yellow { background-color: rgba(var(--om-accent-rgb), 0.28) !important; }
+
+/* Text. */
+body, .text-black, .text-primary-text, .text-gray-700 { color: var(--om-foreground) !important; }
+.text-mc-secondary { color: rgba(var(--om-foreground-rgb), 0.6) !important; }
+.bg-primary-text { background-color: var(--om-foreground) !important; }
+svg [fill="black"], svg [fill="#000"], svg [fill="#000000"] { fill: var(--om-foreground) !important; }
+svg [stroke="black"], svg [stroke="#000"], svg [stroke="#000000"] { stroke: var(--om-foreground) !important; }
+svg[stroke="currentColor"], button svg { color: var(--om-foreground); }
+
+/* Lines and frames: flat, thin, square. */
+.border-black, .outline-black, .border-card { border-color: rgba(var(--om-foreground-rgb), 0.35) !important; outline-color: rgba(var(--om-foreground-rgb), 0.35) !important; }
+[class*="shadow-["] { box-shadow: none !important; }
+[class*="rounded"] { border-radius: 0 !important; }
+[aria-label="Puzzle answer"] button { outline-width: 1px !important; outline-offset: 0 !important; }
+button:disabled { opacity: 0.4 !important; }
+
+/* Sheet backdrop. */
+.bg-\[\#ADD3FF\]\/50 { background-color: rgba(var(--om-background-rgb), 0.7) !important; }
+
+/* The on-screen keyboard (react-simple-keyboard). */
+.simple-keyboard, .hg-theme-default { background: transparent !important; }
+.hg-theme-default .hg-button {
+  background: var(--om-lighter-background) !important;
+  color: var(--om-foreground) !important;
+  border-bottom: none !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--om-foreground-rgb), 0.14) !important;
+  border-radius: 0 !important;
+}
+.hg-theme-default .hg-button.hg-activeButton { background: var(--om-selection) !important; }
+
+/* Bottom app nav (Solve, Create, Club…) and its sign-in nags. */
+nav.fixed, div.fixed.bottom-0 { background-color: var(--om-dark-background) !important; }
+
+/* The hints sheet fades the page out with a light-blue gradient. */
+[role=dialog] .w-screen { background-image: linear-gradient(transparent, rgba(var(--om-background-rgb), 0.85) 50%) !important; }
+
+/* Header icons and logo are fixed dark strokes and fills. */
+.sticky.top-0 button:not([aria-label="Return to home"]) svg [stroke]:not([stroke="none"]) { stroke: var(--om-foreground) !important; }
+.sticky.top-0 button:not([aria-label="Return to home"]) svg [fill]:not([fill="none"]) { fill: var(--om-foreground) !important; }
+
+/* Sheet bodies and the clue card take focus to manage it; they need no ring. */
+[role=dialog] [tabindex="-1"]:focus-visible,
+div[tabindex="0"]:focus-visible { outline: none !important; box-shadow: none !important; }
+
+/* Dark text on accent buttons (beats the .text-black remap above). */
+.bg-mc-pink .text-black, .bg-mc-yellow .text-black, .bg-mc-green .text-black { color: var(--om-background) !important; }
+[role=dialog] svg [stroke]:not([stroke="none"]) { stroke: var(--om-foreground) !important; }

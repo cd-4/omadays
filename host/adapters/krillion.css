@@ -1,0 +1,155 @@
+/* Krillion (krillion.io). The site paints a pixel-art sky and ocean on
+   canvases and styles everything else in a fixed navy, cyan and pink
+   palette. The canvases, scanlines and glows go; the dive becomes a flat
+   gradient from the theme's lighter to darker background, and the rest is
+   recolored to the theme. */
+
+:root, html:root {
+  --tier-plankton: rgba(var(--om-foreground-rgb), 0.6) !important;
+  --tier-tooclever: var(--om-orange) !important;
+  --tier-schooler: var(--om-cyan) !important;
+  --tier-rare: var(--om-red) !important;
+  --tier-deepcut: var(--om-magenta) !important;
+  --tier-krillion: var(--om-yellow) !important;
+  --tier-miss: rgba(var(--om-foreground-rgb), 0.25) !important;
+  --tier-miss-lit: rgba(var(--om-foreground-rgb), 0.4) !important;
+  --hairline: rgba(var(--om-foreground-rgb), 0.15) !important;
+}
+
+html, body { background: var(--om-background) !important; }
+
+/* The stage: no canvases, no CRT, a quiet descent. */
+.ds-stage canvas, .ds-floor, .ds-crt, .ds-vignette, .ds-edge, .ds-flash, .ds-dim, .ds-fx {
+  display: none !important;
+}
+.ds-root, .ds-stage {
+  background: linear-gradient(180deg, var(--om-lighter-background) 0%, var(--om-background) 45%, var(--om-darker-background) 100%) !important;
+}
+.ds-world { color: var(--om-foreground) !important; }
+
+.ds-title {
+  color: var(--om-accent) !important;
+  text-shadow: none !important;
+  animation: none !important;
+}
+.ds-title span { animation: none !important; color: inherit !important; text-shadow: none !important; }
+.ds-tagline { color: var(--om-foreground) !important; text-shadow: none !important; }
+.ds-subline, .ds-amb, .ds-amb .dash, .ds-howto summary, .ds-howto ul, .ds-intro-meta,
+.ds-prompt-count, .ds-pod .label, .ds-card .hint, .ds-surface-note, .ds-tierline,
+.ds-boot-msg, .ds-correction-hint {
+  color: rgba(var(--om-foreground-rgb), 0.6) !important;
+  text-shadow: none !important;
+}
+.ds-amb.major { color: var(--om-accent) !important; text-shadow: none !important; }
+
+/* Washes behind the intro, answer dock and results */
+.ds-intro, .ds-dock, .ds-next-wrap {
+  --ds-wash: linear-gradient(180deg, transparent, rgba(var(--om-darker-background-rgb), 0.92) 24%) !important;
+  --ds-wash-end: rgba(var(--om-darker-background-rgb), 0.92) !important;
+}
+.ds-done { background: rgba(var(--om-darker-background-rgb), 0.92) !important; }
+
+/* Buttons: flat, square, accent outlines */
+.ds-begin-btn, .ds-next-btn, .ds-intro-meta a, .ds-boot button {
+  background: var(--om-dark-background) !important;
+  color: var(--om-accent) !important;
+  box-shadow: 0 0 0 2px var(--om-accent) !important;
+  border: none !important;
+  animation: none !important;
+  text-shadow: none !important;
+}
+.ds-begin-btn:hover, .ds-next-btn:hover, .ds-intro-meta a:hover {
+  background: rgba(var(--om-accent-rgb), 0.12) !important;
+}
+.ds-intro-meta a { box-shadow: 0 0 0 1px rgba(var(--om-foreground-rgb), 0.25) !important; color: var(--om-foreground) !important; }
+.ds-dive-btn, .btn-descend, .ds-done .btn-descend, .ds-intro .btn-descend {
+  background: var(--om-accent) !important;
+  color: var(--om-background) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* The prompt card and the answer box */
+.ds-card {
+  background: rgba(var(--om-lighter-background-rgb), 0.96) !important;
+  box-shadow: 0 0 0 1px rgba(var(--om-foreground-rgb), 0.25), 0 12px 40px rgba(0, 0, 0, 0.4) !important;
+}
+.ds-card::after { display: none !important; }
+.ds-card .rnd { color: var(--om-accent) !important; }
+.ds-card .prompt { color: var(--om-foreground) !important; text-shadow: none !important; }
+.ds-input {
+  background: var(--om-dark-background) !important;
+  color: var(--om-foreground) !important;
+  caret-color: var(--om-accent) !important;
+  border: 1px solid rgba(var(--om-foreground-rgb), 0.3) !important;
+}
+.ds-input:focus { border-color: var(--om-accent) !important; }
+.ds-dock.hot .ds-input { border-color: var(--om-red) !important; }
+.ds-input::placeholder { color: rgba(var(--om-foreground-rgb), 0.4) !important; }
+.ds-reject { color: var(--om-red) !important; text-shadow: none !important; }
+.ds-correction-panel { background: var(--om-lighter-background) !important; color: var(--om-foreground) !important; }
+
+/* Timer */
+.ds-time-digits { color: var(--om-accent) !important; text-shadow: none !important; }
+.ds-time-digits.hot { color: var(--om-red) !important; text-shadow: none !important; }
+.ds-sonar-scope, .ds-sweep { filter: grayscale(1) !important; opacity: 0.5; }
+.ds-fuse { background: rgba(var(--om-foreground-rgb), 0.12) !important; box-shadow: none !important; }
+.ds-fuse-fill { background: var(--om-accent) !important; box-shadow: none !important; }
+
+/* HUD */
+.ds-pod {
+  background: rgba(var(--om-dark-background-rgb), 0.92) !important;
+  box-shadow: 0 0 0 1px rgba(var(--om-foreground-rgb), 0.25) !important;
+}
+.ds-depth-num, .ds-score-num { color: var(--om-foreground) !important; text-shadow: none !important; }
+.ds-dots i { background: rgba(var(--om-foreground-rgb), 0.15) !important; box-shadow: none !important; }
+.ds-dots i.done { background: var(--om-green) !important; box-shadow: none !important; }
+.ds-dots i.cur { background: var(--om-accent) !important; box-shadow: none !important; }
+.ds-preview-pill { background: var(--om-dark-background) !important; color: rgba(var(--om-foreground-rgb), 0.7) !important; box-shadow: 0 0 0 1px rgba(var(--om-foreground-rgb), 0.25) !important; }
+.ds-preview-pill b { color: var(--om-accent) !important; }
+.ds-chip { background: var(--om-dark-background) !important; text-shadow: none !important; }
+.ds-blub { color: var(--om-foreground) !important; }
+
+/* Side controls, menu, settings and wardrobe dialogs (CSS-module classes) */
+[class*="SiteMenu-module"][class*="trigger"], [class*="SettingsControl-module"][class*="trigger"],
+[class*="CharacterControl-module"][class*="trigger"], .ds-mute {
+  background: var(--om-dark-background) !important;
+  color: var(--om-foreground) !important;
+  box-shadow: 0 0 0 1px rgba(var(--om-foreground-rgb), 0.25) !important;
+  border: none !important;
+}
+dialog, [class*="__panel"], [class*="__dialog"] > div {
+  background: var(--om-lighter-background) !important;
+  color: var(--om-foreground) !important;
+  border-color: rgba(var(--om-foreground-rgb), 0.25) !important;
+}
+dialog::backdrop { background: rgba(var(--om-darker-background-rgb), 0.7) !important; }
+dialog a, dialog button { color: var(--om-foreground) !important; }
+[class*="__eyebrow"], [class*="__rule"], [class*="__footer"] { color: rgba(var(--om-foreground-rgb), 0.6) !important; }
+
+/* Results */
+.ds-done, .ds-done-inner { color: var(--om-foreground) !important; }
+.ds-done-inner [class*="card"], .ds-done-inner [class*="panel"], .ds-done-inner [class*="box"] {
+  background-color: rgba(var(--om-foreground-rgb), 0.05) !important;
+  border-color: rgba(var(--om-foreground-rgb), 0.2) !important;
+}
+.ds-done-inner button { box-shadow: 0 0 0 1px rgba(var(--om-foreground-rgb), 0.3) !important; }
+
+/* Promos, merch, the party mode banner, ads and the privacy footer */
+[class*="GameDiscovery-module"], [class*="MerchLink-module"], [class*="ChainleLink-module"],
+.kr-ad-privacy, #consumer-privacy-footer-wrapper, .consumer-privacy,
+#fixed_container_bottom, .adunitwrapper, [class*="kr-ad-rail"], [class*="kr-ad-dock"] {
+  display: none !important;
+}
+
+dialog h2, dialog h3 { color: var(--om-accent) !important; text-shadow: none !important; }
+dialog nav a, dialog nav button, dialog [class*="__nav"] > * {
+  background: rgba(var(--om-foreground-rgb), 0.05) !important;
+  border-color: rgba(var(--om-foreground-rgb), 0.2) !important;
+  box-shadow: none !important;
+}
+dialog nav a:hover, dialog nav button:hover, dialog [aria-current], dialog nav a:focus {
+  background: var(--om-selection) !important;
+  border-color: var(--om-accent) !important;
+}
+dialog input, dialog select { background: var(--om-dark-background) !important; color: var(--om-foreground) !important; }

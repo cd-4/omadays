@@ -1,0 +1,146 @@
+/* Daily Tens (dailytens.com). The site keeps most of its colors in :root
+   variables, so those are remapped first; the rest are its hardcoded blues
+   and slate greens. */
+
+html:root {
+  --ink: var(--om-foreground) !important;
+  --ink-muted: rgba(var(--om-foreground-rgb), 0.7) !important;
+  --ink-faint: rgba(var(--om-foreground-rgb), 0.45) !important;
+  --page: var(--om-background) !important;
+  --surface: var(--om-lighter-background) !important;
+  --tint: rgba(var(--om-foreground-rgb), 0.07) !important;
+  --card-dark: var(--om-selection) !important;
+  --good: var(--om-green) !important;
+  --good-tint: rgba(var(--om-green-rgb), 0.2) !important;
+  --bad: var(--om-red) !important;
+  --bad-tint: rgba(var(--om-red-rgb), 0.2) !important;
+  --font-title: var(--om-font) !important;
+  --font-ui: var(--om-font) !important;
+}
+
+body, .MyApp, .admin-page, .all-answers-overlay, .game-footer, .preview-wrapper {
+  background: var(--om-background) !important;
+  color: var(--om-foreground) !important;
+}
+
+/* Welcome: the logo is a picture of dark text; draw the name instead. */
+.welcome-title .logo { display: none !important; }
+.welcome-title::after {
+  content: "Daily Tens";
+  color: var(--om-foreground);
+  font-size: clamp(36px, 7vw, 56px);
+  font-weight: 700;
+}
+.welcome-status, .message { color: var(--om-foreground) !important; }
+
+.left-logo, .logo-home, .Title, .Question, .header-date, .header-icon-btn,
+.bank-hint, .submit-circle, .off-list-notice, .game-privacy-link, .privacy-link {
+  color: var(--om-foreground) !important;
+}
+.Title { color: var(--om-accent) !important; }
+.bank-hint { opacity: 0.75; }
+
+/* Buttons */
+.playButton, .statsButton, .interstitial-proceed, .archive-jump, .admin-btn--primary {
+  background: transparent !important;
+  color: var(--om-accent) !important;
+  border: 2px solid var(--om-accent) !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+.playButton:hover, .statsButton:hover { background: rgba(var(--om-accent-rgb), 0.12) !important; }
+.btn { border-radius: 0 !important; }
+.btn-primary {
+  background: var(--om-accent) !important;
+  color: var(--om-background) !important;
+}
+.btn-secondary { background: rgba(var(--om-foreground-rgb), 0.08) !important; color: var(--om-foreground) !important; }
+.btn-text { color: rgba(var(--om-foreground-rgb), 0.75) !important; }
+.btn-danger { background: var(--om-red) !important; color: var(--om-background) !important; }
+
+/* Guess box and suggestions */
+.text-container {
+  background: var(--om-dark-background) !important;
+  border: 1px solid rgba(var(--om-foreground-rgb), 0.35) !important;
+  border-radius: 0 !important;
+}
+.text-container:focus-within { border-color: var(--om-accent) !important; }
+.text-entry, .Input {
+  background: transparent !important;
+  border: none !important;
+  color: var(--om-foreground) !important;
+}
+.text-entry::placeholder, .text-entry::-webkit-input-placeholder { color: rgba(var(--om-foreground-rgb), 0.4) !important; opacity: 1 !important; }
+.modal-card:focus, .modal-card:focus-visible { outline: none !important; }
+.entry-container { border-radius: 0 !important; overflow: hidden; border: 1px solid rgba(var(--om-foreground-rgb), 0.2); }
+.entry {
+  background: var(--om-lighter-background) !important;
+  color: var(--om-foreground) !important;
+  border-color: rgba(var(--om-foreground-rgb), 0.1) !important;
+}
+.entry.active, .entry:hover { background: var(--om-selection) !important; color: var(--om-foreground) !important; }
+
+/* The ten answer cards */
+.flip-card-front {
+  background: rgba(var(--om-foreground-rgb), 0.03) !important;
+  color: rgba(var(--om-foreground-rgb), 0.55) !important;
+  border: 1px solid rgba(var(--om-foreground-rgb), 0.2) !important;
+  border-radius: 0 !important;
+}
+.flip-card-back, .correct, .Answer {
+  background: rgba(var(--om-green-rgb), 0.22) !important;
+  color: var(--om-foreground) !important;
+  border: 1px solid var(--om-green) !important;
+  border-radius: 0 !important;
+}
+.nummy { color: inherit !important; opacity: 0.7; }
+.NoAnswer { color: var(--om-foreground) !important; }
+
+.heart { color: var(--om-red) !important; }
+.lost-heart { color: rgba(var(--om-foreground-rgb), 0.25) !important; }
+
+/* All possible answers */
+.header-line { background-image: linear-gradient(180deg, var(--om-background) 0, var(--om-background) 80%, transparent) !important; }
+.answer-box { border-color: rgba(var(--om-foreground-rgb), 0.3) !important; border-radius: 0 !important; color: var(--om-foreground) !important; }
+.correct-answer { background: rgba(var(--om-green-rgb), 0.25) !important; border-color: var(--om-green) !important; }
+.incorrect-answer { background: rgba(var(--om-red-rgb), 0.25) !important; border-color: var(--om-red) !important; }
+
+/* Modals, menus and results */
+.modal-backdrop { background: rgba(var(--om-darker-background-rgb), 0.7) !important; }
+.modal-card, .limit-card, .crash-card, .header-menu-list, .archive-page-panel, .admin-card {
+  background: var(--om-lighter-background) !important;
+  color: var(--om-foreground) !important;
+  border: 1px solid rgba(var(--om-foreground-rgb), 0.25) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4) !important;
+}
+.results-card { background: var(--om-lighter-background) !important; color: var(--om-foreground) !important; }
+.results-award, .results-day, .results-countdown, .countdown, .stat-desc, .share-copied,
+.crash-title, .crash-msg, .manual-copy-hint, .header-menu-item, .modal-title, .modal-msg {
+  color: var(--om-foreground) !important;
+}
+.single-stat, .results-grid { background: rgba(var(--om-foreground-rgb), 0.06) !important; border-radius: 0 !important; }
+.instr-example-tile { background: rgba(var(--om-green-rgb), 0.22) !important; color: var(--om-foreground) !important; border-radius: 0 !important; }
+.instr-example-unknown { background: transparent !important; box-shadow: inset 0 0 0 1px rgba(var(--om-foreground-rgb), 0.3) !important; }
+.header-menu-item:hover { background: var(--om-selection) !important; }
+.manual-copy-text, .sugg-input, .admin-input {
+  background: var(--om-dark-background) !important;
+  color: var(--om-foreground) !important;
+  border-color: rgba(var(--om-foreground-rgb), 0.3) !important;
+}
+
+/* Archive */
+.archive-month-label { background: var(--om-lighter-background) !important; color: var(--om-foreground) !important; }
+.archive-day { color: var(--om-foreground) !important; border-radius: 0 !important; }
+.archive-day.game { background: rgba(var(--om-foreground-rgb), 0.06) !important; }
+.archive-day.played { background: rgba(var(--om-green-rgb), 0.2) !important; box-shadow: inset 0 0 0 1.5px var(--om-green) !important; }
+.archive-day.today { background: var(--om-accent) !important; color: var(--om-background) !important; }
+.archive-day-score { color: var(--om-green) !important; }
+
+/* Ads and the privacy footer */
+.ad_gutter, #fixed_container_bottom, .adunitwrapper, .interstitial-ad-slot, .interstitial-ad-label,
+#consumer-privacy-footer-wrapper, .consumer-privacy, .limit-nudge {
+  display: none !important;
+}
+.interstitial-overlay { background: var(--om-background) !important; }
+.interstitial-countdown { color: var(--om-accent) !important; }

@@ -1,0 +1,57 @@
+/* --- Connections -------------------------------------------------------------
+   Cards are flat theme panels; the four solved groups take the theme's
+   yellow, green, cyan and magenta in the site's difficulty order. */
+
+:root, html, body, .dark, [data-mode], [data-mode="dark"].display-settings-enabled, .pz-game-field {
+  --bg-tile-connections: var(--om-lighter-background) !important;
+  --bg-tile-connections-selected: var(--om-accent) !important;
+  --bg-tile-connections-error: var(--om-red) !important;
+  --text-connections-mistake: var(--om-foreground) !important;
+  --bg-connections-straightforward: var(--om-yellow) !important;
+  --bg-connections-easy: var(--om-green) !important;
+  --bg-connections-medium: var(--om-cyan) !important;
+  --bg-connections-tricky: var(--om-magenta) !important;
+  --bg-statsbar-connections: var(--om-accent) !important;
+  --bg-connections: var(--om-background) !important;
+}
+
+[class*="Game-module_board"] h2, [class*="Game-module_form"] h2 { color: rgba(var(--om-foreground-rgb), 0.7) !important; font-weight: 400 !important; }
+
+[data-testid="card-label"] {
+  border-radius: 0 !important;
+  background-color: var(--om-lighter-background) !important;
+  color: var(--om-foreground) !important;
+  border: 1px solid rgba(var(--om-foreground-rgb), 0.12) !important;
+}
+[data-testid="card-label"][class*="Card-module_selected"] {
+  background-color: var(--om-accent) !important;
+  color: var(--oma-on-accent) !important;
+  border-color: var(--om-accent) !important;
+}
+[data-testid="card-label"][class*="Card-module_error"] { background-color: rgba(var(--om-red-rgb), 0.35) !important; }
+[data-testid="card-label"][data-om-cursor] { outline: 3px solid var(--om-foreground) !important; outline-offset: 2px !important; box-shadow: none !important; }
+
+[class*="SolvedCategory-module_solvedCategory"] { border-radius: 0 !important; }
+[class*="SolvedCategory-module_textSide"] { color: var(--om-background) !important; }
+
+[class*="Mistakes-module_bubble"] { background-color: var(--om-foreground) !important; border-radius: 0 !important; width: 12px !important; height: 12px !important; }
+[class*="Mistakes-module_mistakesContent"] { color: rgba(var(--om-foreground-rgb), 0.7) !important; }
+
+[class*="ActionButton-module_button"] {
+  border-radius: 0 !important;
+  border: 1px solid rgba(var(--om-foreground-rgb), 0.4) !important;
+  background: transparent !important;
+  color: var(--om-foreground) !important;
+}
+[class*="ActionButton-module_button"]:disabled { opacity: 0.4 !important; }
+[data-testid="submit-btn"]:not(:disabled), [class*="ActionButton-module_filled"] {
+  background: var(--om-accent) !important; color: var(--oma-on-accent) !important; border-color: var(--om-accent) !important;
+}
+
+[class*="Congrats-module"], [class*="Congrats-module_wrapper"] { background: var(--om-dark-background) !important; color: var(--om-foreground) !important; }
+[class*="Congrats-module_shareButton"], [class*="Congrats-module_button"] {
+  border-radius: 0 !important; background: var(--om-accent) !important; color: var(--oma-on-accent) !important; border: none !important;
+}
+
+/* The companion-article link in the toolbar leaves the game. */
+a[aria-label^="Forum"] { display: none !important; }

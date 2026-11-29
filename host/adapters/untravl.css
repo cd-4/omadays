@@ -1,0 +1,76 @@
+/* UNTRAVL (motivick.com) is a React Native Web app: every color is an
+   inline style, so the palette is mapped by matching those inline values.
+   Both spellings appear: "rgb(1, 2, 3)" (set at runtime) and
+   "rgba(1,2,3,1.00)" (server-rendered). */
+
+#root, #root > div { background: var(--om-background) !important; }
+
+/* Page and panel backgrounds. */
+body [style*="background-color: rgb(0, 0, 0)"],
+body [style*="background-color:rgba(0,0,0,1.00)"],
+body [style*="background-color:rgba(242,242,242,1.00)"],
+body [style*="background-color:rgba(223,223,223,1.00)"] {
+  background-color: var(--om-background) !important;
+}
+
+body [style*="background-color: rgb(22, 26, 30)"],
+body [style*="background-color:rgba(22,26,30,1.00)"],
+body [style*="background-color:rgba(21,23,24,1.00)"],
+body [style*="background-color:rgba(32,36,37,1.00)"],
+body [style*="background-color:rgba(40,40,40,1.00)"] {
+  background-color: var(--om-dark-background) !important;
+  border: 1px solid rgba(var(--om-foreground-rgb), 0.18) !important;
+}
+
+/* Empty drop zones. */
+body [style*="background-color: rgb(31, 31, 31)"] {
+  background-color: rgba(var(--om-foreground-rgb), 0.04) !important;
+  outline: 1px dashed rgba(var(--om-foreground-rgb), 0.22);
+  outline-offset: -1px;
+}
+
+/* Word tiles. */
+body [style*="background-color: rgb(255, 255, 255)"],
+body [style*="background-color:rgba(255,255,255,1.00)"] {
+  background-color: var(--om-lighter-background) !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--om-foreground-rgb), 0.28) !important;
+}
+body [style*="color: rgb(22, 26, 30)"] { color: var(--om-foreground) !important; }
+
+/* Start and end words. */
+body [style*="background-color: rgb(90, 159, 225)"] { background-color: var(--om-accent) !important; }
+body [style*="background-color: rgb(90, 159, 225)"] [style*="color: rgb(0, 0, 0)"] { color: var(--om-background) !important; }
+body [style*="color: rgb(90, 159, 225)"] { color: var(--om-accent) !important; }
+
+/* Correct (and the Check button), incorrect (and Clear Board). */
+body [style*="background-color: rgb(27, 187, 163)"],
+body [style*="background-color:rgba(27,187,163,1.00)"] { background-color: var(--om-green) !important; }
+body [style*="color: rgb(27, 187, 163)"] { color: var(--om-green) !important; }
+body [style*="background-color: rgb(209, 85, 140)"] { background-color: var(--om-red) !important; }
+body [style*="background-color: rgb(27, 187, 163)"] *,
+body [style*="background-color: rgb(209, 85, 140)"] * { color: var(--om-background) !important; }
+
+/* Text. */
+body [style*="color: rgb(255, 255, 255)"],
+body [style*="color:rgba(255,255,255,1.00)"] { color: var(--om-foreground) !important; }
+body [style*="color: rgba(255, 255, 255, 0.7)"] { color: rgba(var(--om-foreground-rgb), 0.7) !important; }
+body [style*="color: rgba(255, 255, 255, 0.4)"],
+body [style*="color:rgba(255,255,255,0.40)"] { color: rgba(var(--om-foreground-rgb), 0.45) !important; }
+
+/* Borders. */
+body [style*="border-bottom-color:rgba(216,216,216"],
+body [style*="border-top-color"] { border-color: rgba(var(--om-foreground-rgb), 0.14) !important; }
+
+/* Square corners, like the rest of Omarchy. */
+body [style*="border-radius"] { border-radius: 0 !important; }
+
+/* The Omadays tile cursor and the tile picked up with Space. */
+[data-om-untravl-picked] {
+  outline: 2px solid var(--om-yellow) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 5px rgba(var(--om-yellow-rgb), 0.22) !important;
+}
+
+/* Icons are glyphs in icon fonts set inline; keep those fonts. */
+body [style*="font-family: anticon"] { font-family: anticon !important; }
+body [style*="font-family: ionicons"] { font-family: ionicons !important; }

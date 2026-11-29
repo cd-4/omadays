@@ -1,0 +1,63 @@
+/* --- Spelling Bee ----------------------------------------------------------- */
+:root, :root [data-mode], html[data-mode] {
+  --sb-yellow: var(--om-accent) !important;
+  --bg-sb: var(--om-background) !important;
+  --bg-tile-sb: var(--om-lighter-background) !important;
+  --bg-sb-light: var(--om-selection) !important;
+  --text-sb-progress: var(--om-background) !important;
+  --bg-toast-sb-error: var(--om-red) !important;
+  --sb-gray: var(--om-lighter-background) !important;
+  --sb-light-yellow: var(--om-selection) !important;
+  --sb-dark-yellow: var(--om-accent) !important;
+}
+
+.sb-content-box, .sb-controls-box, .sb-status-box, .sb-layout-box, .sb-game-moment {
+  background: var(--om-background) !important;
+}
+
+/* The hive: outer cells on the raised surface, the center letter in accent. */
+.hive-cell .cell-fill { fill: var(--om-lighter-background) !important; stroke: rgba(var(--om-foreground-rgb), 0.12) !important; }
+.hive-cell.center .cell-fill { fill: var(--om-accent) !important; stroke: none !important; }
+.hive-cell .cell-letter { fill: var(--om-foreground) !important; font-family: var(--om-font) !important; }
+.hive-cell.center .cell-letter { fill: var(--om-background) !important; }
+.hive-cell:active .cell-fill, .hive-cell.push-active .cell-fill { fill: var(--om-selection) !important; }
+
+.sb-hive-input-content { color: var(--om-foreground) !important; }
+.sb-hive-input-content .sb-input-bright { color: var(--om-accent) !important; }
+.sb-hive-input-content .sb-input-invalid { color: rgba(var(--om-foreground-rgb), 0.35) !important; }
+.sb-hive-input-placeholder { color: rgba(var(--om-foreground-rgb), 0.35) !important; }
+.sb-hive-input-content::after { background: var(--om-accent) !important; }
+
+.hive-action {
+  border-radius: 0 !important;
+  border: 1px solid rgba(var(--om-foreground-rgb), 0.4) !important;
+  background-color: rgba(var(--om-foreground-rgb), 0.04) !important;
+  color: var(--om-foreground) !important;
+}
+.hive-action:active, .hive-action.push-active { background-color: var(--om-selection) !important; }
+/* The shuffle icon is a dark image: drawn bare, and inverted on dark themes. */
+.hive-action.hive-action__shuffle { border-color: transparent !important; background-color: transparent !important; }
+html[data-om-mode="dark"] .hive-action__shuffle { filter: invert(0.85); }
+
+/* Rank bar. */
+.sb-progress-rank { color: var(--om-foreground) !important; }
+.sb-progress-line, .sb-progress-dot { background: rgba(var(--om-foreground-rgb), 0.3) !important; }
+.sb-progress-dot.completed { background: var(--om-accent) !important; }
+.sb-progress-marker, .sb-progress-value { background: var(--om-accent) !important; color: var(--om-background) !important; }
+
+/* Found words. */
+.sb-wordlist-box, .sb-wordlist-heading, .sb-wordlist-drawer, .sb-wordlist-window {
+  background: var(--om-dark-background) !important;
+  border-color: rgba(var(--om-foreground-rgb), 0.2) !important;
+  border-radius: 0 !important;
+  color: var(--om-foreground) !important;
+}
+.sb-wordlist-items-pag > li, .sb-recent-words li, .sb-wordlist-summary { color: var(--om-foreground) !important; border-color: rgba(var(--om-foreground-rgb), 0.15) !important; }
+.sb-anagram.pangram, .sb-wordlist-items-pag .pangram { color: var(--om-accent) !important; }
+.sb-placeholder-text { color: rgba(var(--om-foreground-rgb), 0.4) !important; }
+
+.sb-message, .sb-message-box .sb-message { background: var(--om-accent) !important; color: var(--om-background) !important; border-radius: 0 !important; }
+.sb-message.error-message, .sb-message-box .error-message { background: var(--om-red) !important; }
+.sb-modal-title, .sb-modal-header, .sb-modal-message { color: var(--om-foreground) !important; }
+.sb-modal-ranks__current .sb-modal-ranks__rank-marker,
+.sb-modal-ranks__rank-points.sb-modal-ranks__rank-points--current { background: var(--om-accent) !important; color: var(--om-background) !important; }

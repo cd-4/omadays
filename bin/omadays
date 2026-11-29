@@ -1,0 +1,76 @@
+#!/bin/bash
+# Show or hide the Omadays popup.
+#
+#   omadays [toggle]   show it, or hide it if it is showing (the default)
+#   omadays show       show it
+#   omadays hide       hide it
+#   omadays quit       close it (logins and progress are kept)
+#
+# The popup is its own window (a qml6 window titled "Omadays") on the special workspace
+# "special:omadays", placed there by the Hyprland rule in
+# ~/.config/hypr/hyprland.lua. Hiding toggles that workspace off, so the
+# games stay loaded between uses. The first show starts the window.
+
+set -uo pipefail
+
+plugin_dir=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+workspace="omadays"
+
+# qml6 windows all share one Wayland app id, so the title tells ours apart.
+popup='.class == "org.qt-project.qml6" and .title == "Omadays"'
+
+running() {
+  hyprctl clients -j 2>/dev/null | jq -e "any(.[]; $popup)" >/dev/null
+}
+
+showing() {
+  hyprctl monitors -j 2>/dev/null | jq -e --arg ws "special:$workspace" 'any(.[]; .specialWorkspace.name == $ws)' >/dev/null
+}
+
+toggle_workspace() {
+  hyprctl dispatch "hl.dsp.workspace.toggle_special(\"$workspace\")" >/dev/null
+}
+
+launch() {
+  local theme font lang mode scheme
+  theme="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme"
+  font=$(fc-match -f '%{family[0]}' monospace 2>/dev/null)
+  [[ $font =~ ^[A-Za-z0-9\ _.-]{1,80}$ ]] || font="monospace"
+  lang=$(head -c 32 "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/language" 2>/dev/null | tr -cd 'A-Za-z0-9-')
+  mode=$(sed -n 's/^mode *= *"\(dark\|light\)".*/\1/p' "$theme/colors.toml" 2>/dev/null | head -1)
+  # Blink's preferred color scheme: 0 is dark, 1 is light. Sites that follow
+  # prefers-color-scheme start in the theme's mode.
+  [[ $mode == light ]] && scheme=1 || scheme=0
+
+  QML_XHR_ALLOW_FILE_READ=1 \
+  QSG_RHI_BACKEND=opengl \
+  QTWEBENGINE_CHROMIUM_FLAGS="--blink-settings=preferredColorScheme=$scheme" \
+    setsid -f uwsm-app -- qml6 "$plugin_dir/host/Main.qml" -- \
+      --plugin-dir="$plugin_dir" --theme-dir="$theme" --font="$font" --lang="${lang:-en}" \
+      >/dev/null 2>&1
+}
+
+case "${1:-toggle}" in
+  toggle)
+    if ! running; then launch
+    else toggle_workspace
+    fi
+    ;;
+  show)
+    if ! running; then launch
+    elif ! showing; then toggle_workspace
+    fi
+    ;;
+  hide)
+    if running && showing; then toggle_workspace; fi
+    ;;
+  quit)
+    for address in $(hyprctl clients -j 2>/dev/null | jq -r ".[] | select($popup) | .address"); do
+      [[ $address =~ ^0x[0-9a-f]+$ ]] && hyprctl dispatch "hl.dsp.window.close({ window = \"address:$address\" })" >/dev/null
+    done
+    ;;
+  *)
+    echo "usage: omadays [toggle|show|hide|quit]" >&2
+    exit 2
+    ;;
+esac

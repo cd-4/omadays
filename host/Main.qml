@@ -1,0 +1,560 @@
+import QtQuick
+import QtQuick.Window
+import QtWebEngine
+import "games.js" as Games
+import "theme.js" as Theme
+
+// The Omadays popup. It runs in its own process (bin/omadays starts it with
+// qml6) so the Chromium engine behind the game pages never shares a process
+// with the Omarchy shell. Each game is its official page, loaded the first
+// time its tab is shown and kept alive after, with an adapter injected that
+// recolors it to the Omarchy theme and gives it keyboard controls.
+//
+// Arguments after `--`: --plugin-dir=, --theme-dir=, --font=, --lang=,
+// --game=<id> (first tab), and for tests --probe=<out dir>.
+Window {
+  id: root
+
+  title: "Omadays"
+  width: 1180
+  height: 860
+  minimumWidth: 640
+  minimumHeight: 480
+  visible: false
+  color: pal.background
+
+  property var pal: Theme.fallback()
+  property string paletteText: ""
+  property string paletteJson: Theme.serialize(pal, fontFamily)
+  property var opened: ({})
+  property var done: ({})
+  property var hints: ({})
+  property int current: 0
+  property var strings: ({})
+  property var fallbackStrings: ({})
+
+  readonly property var args: parseArgs(Qt.application.arguments)
+  readonly property string pluginDir: args["plugin-dir"] || ""
+  readonly property string themeDir: args["theme-dir"] || ""
+  readonly property string fontFamily: args["font"] || "monospace"
+  readonly property string probeDir: args["probe"] || ""
+  readonly property var game: Games.list[current]
+
+  readonly property color fg: pal.foreground
+  readonly property color dim: Theme.alpha(pal.foreground, 0.55)
+  readonly property color line: Theme.alpha(pal.foreground, 0.14)
+
+  function parseArgs(list) {
+    var out = {}
+    var after = false
+    for (var i = 0; i < list.length; i++) {
+      var a = String(list[i])
+      if (a === "--") { after = true; continue }
+      if (!after) continue
+      var m = /^--([a-z\-]+)=(.*)$/.exec(a)
+      if (m) out[m[1]] = m[2]
+    }
+    return out
+  }
+
+  // --- strings ---------------------------------------------------------------
+
+  // Translations are flat JSON catalogs in ../i18n, the same files the shell
+  // side reads. A language without a catalog, or a key missing from one,
+  // falls back to the base language and then to English.
+  function t(key) {
+    var s = strings[key]
+    if (typeof s !== "string") s = fallbackStrings[key]
+    return typeof s === "string" ? s : key
+  }
+
+  function loadCatalog(code, done) {
+    readFile(pluginDir + "/i18n/" + code + ".json", function(text) {
+      var data = {}
+      try { data = text ? JSON.parse(text) : {} } catch (e) { data = {} }
+      done(data && typeof data === "object" ? data : {})
+    })
+  }
+
+  function loadStrings() {
+    var lang = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(args["lang"] || "") ? args["lang"] : "en"
+    loadCatalog("en", function(en) {
+      root.fallbackStrings = en
+      if (lang === "en") return
+      loadCatalog(lang.split("-")[0], function(base) {
+        loadCatalog(lang, function(exact) {
+          var merged = {}
+          for (var k in base) merged[k] = base[k]
+          for (var j in exact) merged[j] = exact[j]
+          root.strings = merged
+        })
+      })
+    })
+  }
+
+  // --- files -----------------------------------------------------------------
+
+  function readFile(path, done) {
+    var xhr = new XMLHttpRequest()
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === XMLHttpRequest.DONE) done(xhr.status === 200 || xhr.status === 0 ? String(xhr.responseText || "") : "")
+    }
+    xhr.open("GET", "file://" + path)
+    xhr.send()
+  }
+
+  function writeFile(path, text) {
+    var xhr = new XMLHttpRequest()
+    xhr.open("PUT", "file://" + path)
+    xhr.send(text)
+  }
+
+  // --- theme -----------------------------------------------------------------
+
+  // colors.toml is re-read every two seconds; a theme switch replaces it, and
+  // every open page is recolored in place without a reload.
+  function loadTheme() {
+    if (!themeDir) return
+    readFile(themeDir + "/colors.toml", function(text) {
+      if (!text || text === root.paletteText) return
+      root.paletteText = text
+      root.pal = Theme.parse(text)
+      root.paletteJson = Theme.serialize(root.pal, root.fontFamily)
+      for (var i = 0; i < views.count; i++) {
+        var view = views.itemAt(i).view
+        if (view) view.runJavaScript("window.__omadays && window.__omadays.setTheme(" + root.paletteJson + ")")
+      }
+    })
+  }
+
+  Timer {
+    interval: 2000
+    running: true
+    repeat: true
+    onTriggered: root.loadTheme()
+  }
+
+  // --- adapters --------------------------------------------------------------
+
+  property string commonJs: ""
+  property string commonCss: ""
+  property var adapterJs: ({})
+  property var adapterCss: ({})
+  property int pendingFiles: 0
+  property bool adaptersReady: false
+
+  function loadAdapters() {
+    var dir = pluginDir + "/host/adapters/"
+    var names = ["common"]
+    for (var i = 0; i < Games.list.length; i++) {
+      var g = Games.list[i]
+      if (names.indexOf(g.adapter) === -1) names.push(g.adapter)
+      if (g.shared && names.indexOf(g.shared) === -1) names.push(g.shared)
+    }
+    root.pendingFiles = names.length * 2
+    names.forEach(function(name) {
+      readFile(dir + name + ".js", function(text) {
+        if (name === "common") root.commonJs = text
+        else { var js = Object.assign({}, root.adapterJs); js[name] = text; root.adapterJs = js }
+        root.fileLoaded()
+      })
+      readFile(dir + name + ".css", function(text) {
+        if (name === "common") root.commonCss = text
+        else { var css = Object.assign({}, root.adapterCss); css[name] = text; root.adapterCss = css }
+        root.fileLoaded()
+      })
+    })
+  }
+
+  function fileLoaded() {
+    root.pendingFiles--
+    if (root.probeDir && root.pendingFiles === 0) console.warn("omadays adapters ready")
+    if (root.pendingFiles === 0) {
+      root.adaptersReady = true
+      root.open(root.current)
+    }
+  }
+
+  // The injected source: the palette and the game's CSS as data, then the
+  // shared helpers, then the game's adapter. JSON.stringify keeps the CSS a
+  // string literal whatever it contains.
+  function scriptFor(game) {
+    return "(function(){\n" +
+      "var OMADAYS_BOOT = { game: " + JSON.stringify(game.id) +
+      ", theme: " + root.paletteJson +
+      ", css: " + JSON.stringify(root.commonCss + "\n" + (game.shared ? root.adapterCss[game.shared] || "" : "") +
+        "\n" + (root.adapterCss[game.adapter] || "")) + " };\n" +
+      root.commonJs + "\n" +
+      "if (window.__omadays && window.__omadays.game === " + JSON.stringify(game.id) + ") {\n" +
+      "var om = window.__omadays;\ntry {\n" + (game.shared ? root.adapterJs[game.shared] || "" : "") + "\n" +
+      (root.adapterJs[game.adapter] || "") +
+      "\n} catch (e) { om.fail('adapter', e) }\n}\n" +
+      "})();"
+  }
+
+  // --- tabs ------------------------------------------------------------------
+
+  function open(index) {
+    if (index < 0 || index >= Games.list.length) return
+    root.current = index
+    if (!root.adaptersReady) return
+    if (!root.opened[index]) {
+      var o = Object.assign({}, root.opened)
+      o[index] = true
+      root.opened = o
+    }
+    Qt.callLater(function() {
+      var item = views.itemAt(index)
+      if (item && item.view) item.view.forceActiveFocus()
+    })
+  }
+
+  function step(delta) {
+    var n = Games.list.length
+    open((root.current + delta + n) % n)
+  }
+
+  function currentView() {
+    var item = views.itemAt(root.current)
+    return item ? item.view : null
+  }
+
+  // Messages from a page arrive as console lines starting with this marker.
+  // The page is untrusted, so only these few shapes are acted on.
+  function onPageMessage(index, text) {
+    var msg
+    try { msg = JSON.parse(text) } catch (e) { return }
+    if (!msg || typeof msg !== "object") return
+    if (index !== root.current && msg.type !== "done" && msg.type !== "hints") return
+    if (msg.type === "tab") {
+      if (msg.delta === 1 || msg.delta === -1) root.step(msg.delta)
+      else if (typeof msg.index === "number" && msg.index >= 0 && msg.index < Games.list.length) root.open(Math.floor(msg.index))
+    } else if (msg.type === "done") {
+      var d = Object.assign({}, root.done)
+      d[index] = msg.value === true
+      root.done = d
+    } else if (msg.type === "hints") {
+      var h = Object.assign({}, root.hints)
+      h[index] = String(msg.text || "").slice(0, 160)
+      root.hints = h
+    } else if (msg.type === "reload") {
+      var view = views.itemAt(index).view
+      if (view) view.reload()
+    }
+  }
+
+  Shortcut { sequences: ["Tab", "Ctrl+Tab"]; context: Qt.ApplicationShortcut; onActivated: root.step(1) }
+  Shortcut { sequences: ["Shift+Tab", "Ctrl+Shift+Tab", "Backtab", "Shift+Backtab", "Ctrl+Backtab"]; context: Qt.ApplicationShortcut; onActivated: root.step(-1) }
+  Shortcut { sequence: "Ctrl+R"; context: Qt.ApplicationShortcut; onActivated: { var v = root.currentView(); if (v) v.reload() } }
+  Shortcut { sequence: "Alt+Home"; context: Qt.ApplicationShortcut; onActivated: { var v = root.currentView(); if (v) v.url = root.game.url } }
+  Shortcut { sequence: "Alt+Left"; context: Qt.ApplicationShortcut; onActivated: { var v = root.currentView(); if (v && v.canGoBack) v.goBack() } }
+  Shortcut {
+    sequence: "Ctrl+Shift+C"
+    context: Qt.ApplicationShortcut
+    onActivated: { var v = root.currentView(); if (v) v.runJavaScript("window.__omadays && window.__omadays.share()") }
+  }
+  Repeater {
+    model: Math.min(10, Games.list.length)
+    delegate: Item {
+      required property int index
+      Shortcut {
+        sequence: "Alt+" + ((index + 1) % 10)
+        context: Qt.ApplicationShortcut
+        onActivated: root.open(index)
+      }
+    }
+  }
+  Shortcut { sequence: "Alt+-"; context: Qt.ApplicationShortcut; enabled: Games.list.length > 10; onActivated: root.open(10) }
+
+  // --- engine ----------------------------------------------------------------
+
+  // One profile for every game, stored on disk, so logins, streaks and
+  // today's progress survive closing the popup.
+  WebEngineProfilePrototype {
+    id: profilePrototype
+    storageName: "omadays"
+    persistentCookiesPolicy: WebEngineProfile.ForcePersistentCookies
+    httpCacheType: WebEngineProfile.DiskHttpCache
+  }
+
+  // Probes (tests) never touch the real profile: nothing they do is saved.
+  WebEngineProfilePrototype {
+    id: probePrototype
+    storageName: ""
+  }
+
+  property var gameProfile: null
+
+  // --- layout ----------------------------------------------------------------
+
+  Rectangle {
+    id: header
+    anchors { left: parent.left; right: parent.right; top: parent.top }
+    height: 44
+    color: root.pal.dark_background
+
+    Text {
+      id: brand
+      anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
+      textFormat: Text.PlainText
+      text: "omadays"
+      color: root.pal.accent
+      font.family: root.fontFamily
+      font.pixelSize: 14
+      font.bold: true
+    }
+
+    ListView {
+      id: tabs
+      anchors { left: brand.right; leftMargin: 16; right: parent.right; rightMargin: 12; top: parent.top; bottom: parent.bottom }
+      orientation: ListView.Horizontal
+      spacing: 2
+      clip: true
+      interactive: false
+      currentIndex: root.current
+      highlightFollowsCurrentItem: false
+      model: Games.list.length
+      onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+
+      delegate: Item {
+        id: tab
+        required property int index
+        readonly property var g: Games.list[index]
+        readonly property bool selected: index === root.current
+        readonly property bool firstOfGroup: g.group !== "" && (index === 0 || Games.list[index - 1].group !== g.group)
+        height: tabs.height
+        width: row.implicitWidth + 20
+
+        Rectangle {
+          anchors { fill: parent; topMargin: 7; bottomMargin: 7 }
+          radius: 0
+          color: tab.selected ? Theme.alpha(root.pal.foreground, 0.14) : (hover.hovered ? Theme.alpha(root.pal.foreground, 0.06) : "transparent")
+          border.width: tab.selected ? 1 : 0
+          border.color: Theme.alpha(root.pal.foreground, 0.3)
+        }
+
+        Row {
+          id: row
+          anchors.centerIn: parent
+          spacing: 6
+
+          Text {
+            visible: tab.firstOfGroup
+            textFormat: Text.PlainText
+            text: tab.g.group
+            color: root.pal.accent
+            font.family: root.fontFamily
+            font.pixelSize: 11
+            font.bold: true
+            anchors.verticalCenter: parent.verticalCenter
+          }
+          Text {
+            textFormat: Text.PlainText
+            text: tab.g.name
+            color: tab.selected ? root.fg : root.dim
+            font.family: root.fontFamily
+            font.pixelSize: 13
+            anchors.verticalCenter: parent.verticalCenter
+          }
+          Text {
+            visible: root.done[tab.index] === true
+            textFormat: Text.PlainText
+            text: "✓"
+            color: root.pal.green
+            font.family: root.fontFamily
+            font.pixelSize: 12
+            anchors.verticalCenter: parent.verticalCenter
+          }
+        }
+
+        HoverHandler { id: hover }
+        TapHandler { onTapped: root.open(tab.index) }
+      }
+    }
+
+    Rectangle {
+      anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+      height: 1
+      color: root.line
+    }
+  }
+
+  Item {
+    id: stage
+    anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: footer.top }
+
+    Repeater {
+      id: views
+      model: Games.list.length
+
+      delegate: Item {
+        id: slot
+        required property int index
+        readonly property var g: Games.list[index]
+        readonly property var view: loader.item
+        anchors.fill: parent
+        visible: index === root.current
+
+        Loader {
+          id: loader
+          anchors.fill: parent
+          active: root.gameProfile !== null && root.opened[slot.index] === true
+          sourceComponent: WebEngineView {
+            id: web
+            profile: root.gameProfile
+            backgroundColor: root.pal.background
+            settings.javascriptCanAccessClipboard: true
+            settings.javascriptCanPaste: false
+            settings.javascriptCanOpenWindows: true
+            settings.localStorageEnabled: true
+            settings.focusOnNavigationEnabled: true
+            settings.playbackRequiresUserGesture: true
+            settings.pdfViewerEnabled: false
+            settings.pluginsEnabled: false
+            settings.showScrollBars: true
+
+            Component.onCompleted: {
+              var s = WebEngine.script()
+              s.name = "omadays-" + slot.g.id
+              s.sourceCode = root.scriptFor(slot.g)
+              s.injectionPoint = WebEngineScript.DocumentCreation
+              s.worldId = WebEngineScript.MainWorld
+              s.runsOnSubFrames = false
+              userScripts.insert(s)
+              url = slot.g.url
+            }
+
+            onJavaScriptConsoleMessage: function(level, message, lineNumber, sourceID) {
+              var text = String(message)
+              if (text.indexOf("__omadays__ ") === 0) root.onPageMessage(slot.index, text.slice(12))
+            }
+
+            // A link to another site opens in the default browser; the
+            // game's own pages (and sign-in on them) stay in the tab.
+            onNavigationRequested: function(request) {
+              if (!request.isMainFrame) return
+              if (request.navigationType === WebEngineNavigationRequest.LinkClickedNavigation
+                  && !Games.allows(slot.g, request.url)) {
+                request.reject()
+                Qt.openUrlExternally(request.url)
+              }
+            }
+
+            onNewWindowRequested: function(request) {
+              if (Games.allows(slot.g, request.requestedUrl)) web.url = request.requestedUrl
+              else Qt.openUrlExternally(request.requestedUrl)
+            }
+
+            onPermissionRequested: function(permission) { permission.deny() }
+            onContextMenuRequested: function(request) { request.accepted = true }
+            onLoadingChanged: function(info) {
+              if (root.probeDir) console.warn("omadays load", slot.g.id, info.status, info.errorString)
+              if (root.probeDir && slot.index === root.current && info.status === WebEngineView.LoadSucceededStatus) probe.restart()
+            }
+          }
+        }
+
+        Rectangle {
+          anchors { left: parent.left; top: parent.top }
+          height: 2
+          visible: loader.item && loader.item.loading
+          width: loader.item ? parent.width * loader.item.loadProgress / 100 : 0
+          color: root.pal.accent
+        }
+      }
+    }
+  }
+
+  Rectangle {
+    id: footer
+    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+    height: 30
+    color: root.pal.dark_background
+
+    Rectangle {
+      anchors { left: parent.left; right: parent.right; top: parent.top }
+      height: 1
+      color: root.line
+    }
+
+    Text {
+      anchors { left: parent.left; leftMargin: 16; right: keys.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
+      textFormat: Text.PlainText
+      elide: Text.ElideRight
+      text: root.hints[root.current] || ""
+      color: root.dim
+      font.family: root.fontFamily
+      font.pixelSize: 12
+    }
+
+    Text {
+      id: keys
+      anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+      textFormat: Text.PlainText
+      text: root.t("host.keys")
+      color: root.dim
+      font.family: root.fontFamily
+      font.pixelSize: 12
+    }
+  }
+
+  // --- probe (tests) ---------------------------------------------------------
+
+  // With --probe=<dir>, the popup loads --game, waits for it to settle, then
+  // saves <id>.png, <id>.html (the live DOM) and <id>.json (what the adapter
+  // reports) to that directory, runs <dir>/<id>.steps.js if present, saves
+  // <id>-after.png, and quits.
+  Timer {
+    id: probe
+    interval: Number(root.args["probe-wait"] || 6000)
+    onTriggered: root.runProbe()
+  }
+
+  function runProbe() {
+    var view = root.currentView()
+    var id = root.game.id
+    var out = root.probeDir + "/" + id
+    view.runJavaScript("(function(){var o=window.__omadays;return JSON.stringify({adapter:!!o,ready:o?o.adapterReady:false,errors:o?o.errors:[],hints:o?o.hintText:'',done:o?o.isDone:false,title:document.title,url:location.href})})()", function(state) {
+      root.writeFile(out + ".json", String(state))
+      view.runJavaScript("document.documentElement.outerHTML", function(html) {
+        root.writeFile(out + ".html", String(html))
+        root.contentItem.grabToImage(function(result) {
+          result.saveToFile(out + ".png")
+          root.readFile(out + ".steps.js", function(steps) {
+            if (!steps) { Qt.quit(); return }
+            view.runJavaScript(steps, function(r) {
+              root.writeFile(out + "-steps.txt", String(r))
+              after.start()
+            })
+          })
+        })
+      })
+    })
+  }
+
+  Timer {
+    id: after
+    interval: Number(root.args["probe-after"] || 2500)
+    onTriggered: {
+      var view = root.currentView()
+      var out = root.probeDir + "/" + root.game.id
+      view.runJavaScript("(function(){var o=window.__omadays;return JSON.stringify({errors:o?o.errors:[],hints:o?o.hintText:'',done:o?o.isDone:false})})()", function(state) {
+        root.writeFile(out + "-after.json", String(state))
+        root.contentItem.grabToImage(function(result) { result.saveToFile(out + "-after.png"); Qt.quit() })
+      })
+    }
+  }
+
+  Component.onCompleted: {
+    Qt.application.name = "omadays"
+    Qt.application.organization = "cd-4"
+    root.gameProfile = root.probeDir ? probePrototype.instance() : profilePrototype.instance()
+    root.gameProfile.httpUserAgent = String(root.gameProfile.httpUserAgent).replace(/ ?QtWebEngine\/[^ ]+/, "")
+    var start = Games.indexOf(root.args["game"] || "")
+    root.current = start >= 0 ? start : 0
+    loadStrings()
+    loadTheme()
+    loadAdapters()
+    root.visible = true
+  }
+}

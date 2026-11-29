@@ -1,0 +1,164 @@
+/* --- NYT core (shared by the NYT adapters) ------------------------------
+   The NYT games share one set of design tokens (--text, --bg-page, --stroke,
+   …) and one page chrome (the pz-* header, ads, welcome "moments", modals,
+   toasts). The tokens are remapped here with !important on every element the
+   site defines them on, so they beat its light and dark blocks alike. */
+
+:root, html, body, .dark, [data-mode], [data-mode="dark"].display-settings-enabled, .pz-game-field {
+  --text: var(--om-foreground) !important;
+  --text-subdued: var(--om-light-foreground) !important;
+  --text-secondary: var(--om-light-foreground) !important;
+  --text-secondary-subdued: rgba(var(--om-foreground-rgb), 0.6) !important;
+  --text-tertiary: rgba(var(--om-foreground-rgb), 0.55) !important;
+  --text-quarternary: rgba(var(--om-foreground-rgb), 0.2) !important;
+  --text-constant: var(--om-background) !important;
+  --text-alternate: var(--om-background) !important;
+  --text-alternate-constant: var(--om-foreground) !important;
+  --text-accent: var(--om-accent) !important;
+  --text-positive: var(--om-green) !important;
+  --text-negative: var(--om-red) !important;
+  --bg-page: var(--om-background) !important;
+  --bg-page-subdued: var(--om-dark-background) !important;
+  --bg-modal: var(--om-dark-background) !important;
+  --bg-moment: var(--om-background) !important;
+  --bg-toolbar: var(--om-dark-background) !important;
+  --bg-toolbar-selected: var(--om-lighter-background) !important;
+  --bg-dropdown: var(--om-dark-background) !important;
+  --bg-scrim: rgba(var(--om-darker-background-rgb), 0.7) !important;
+  --bg-tooltip: var(--om-lighter-background) !important;
+  --bg-toast: var(--om-foreground) !important;
+  --bg-toast-constant: var(--om-foreground) !important;
+  --bg-btn-emphasis: var(--om-accent) !important;
+  --bg-btn-emphasis-constant: var(--om-accent) !important;
+  --bg-btn-emphasis-pressed: var(--om-accent) !important;
+  --bg-btn-standard: transparent !important;
+  --bg-btn-standard-pressed: rgba(var(--om-foreground-rgb), 0.1) !important;
+  --bg-games: var(--om-accent) !important;
+  --bg-wordle: var(--om-background) !important;
+  --stroke: rgba(var(--om-foreground-rgb), 0.5) !important;
+  --stroke-secondary: rgba(var(--om-foreground-rgb), 0.35) !important;
+  --stroke-tertiary: rgba(var(--om-foreground-rgb), 0.14) !important;
+  --stroke-constant: var(--om-foreground) !important;
+  --stroke-btn-hover: rgba(var(--om-foreground-rgb), 0.1) !important;
+
+  --color-tone-1: var(--om-foreground) !important;
+  --color-tone-2: rgba(var(--om-foreground-rgb), 0.55) !important;
+  --color-tone-3: rgba(var(--om-foreground-rgb), 0.35) !important;
+  --color-tone-4: var(--om-lighter-background) !important;
+  --color-tone-5: var(--om-dark-background) !important;
+  --color-tone-6: var(--om-dark-background) !important;
+  --color-tone-7: var(--om-background) !important;
+  --color-tone-8: var(--om-foreground) !important;
+  --color-tone-9: rgba(var(--om-foreground-rgb), 0.2) !important;
+  --color-tone-10: var(--om-foreground) !important;
+  --color-tone-11: var(--om-light-foreground) !important;
+  --color-tone-12: var(--om-foreground) !important;
+  --color-tone-13: var(--om-lighter-background) !important;
+  --color-tone-14: rgba(var(--om-foreground-rgb), 0.2) !important;
+  --color-background: var(--om-background) !important;
+  --color-nav-hover: var(--om-lighter-background) !important;
+  --modal-content-bg: var(--om-dark-background) !important;
+  --outline-focus: var(--om-accent) !important;
+  --inline-links: var(--om-accent) !important;
+  --error-background: var(--om-lighter-background) !important;
+  --wordle-bot-background: var(--om-dark-background) !important;
+
+  --color-correct: var(--om-green) !important;
+  --color-present: var(--om-yellow) !important;
+  --color-absent: var(--om-lighter-background) !important;
+  --color-correct-high-contrast: var(--om-green) !important;
+  --tile-text-color: var(--om-foreground) !important;
+  --key-text-color: var(--om-foreground) !important;
+  --key-evaluated-text-color: var(--om-foreground) !important;
+  --key-evaluated-text-color-absent: rgba(var(--om-foreground-rgb), 0.45) !important;
+  --key-bg: rgba(var(--om-foreground-rgb), 0.12) !important;
+  --key-bg-correct: var(--om-green) !important;
+  --key-bg-present: var(--om-yellow) !important;
+  --key-bg-absent: var(--om-dark-background) !important;
+  --opacity-50: rgba(var(--om-darker-background-rgb), 0.6) !important;
+}
+
+
+/* Welcome screen, header, modals. */
+[class*="Welcome-module"], [class*="_moment_"], [class*="App-module_app"], #wordle-app-game, main {
+  background-color: var(--om-background) !important;
+  color: var(--om-foreground) !important;
+}
+[class*="_momentButton_"] { border-radius: 0 !important; border-color: rgba(var(--om-foreground-rgb), 0.4) !important; color: var(--om-foreground) !important; background: transparent !important; }
+[class*="_momentButton_"][class*="_primary_"] { background: var(--om-accent) !important; color: var(--oma-on-accent) !important; border-color: var(--om-accent) !important; }
+[class*="Welcome-module_icon"], [data-testid="--wordle-icon"] { filter: grayscale(1) contrast(1.2); opacity: 0.85; }
+
+header, [class*="AppHeader-module"], .pz-nav, .pz-header, #js-mobile-toolbar, [class*="Toolbar-module"] {
+  background-color: transparent !important;
+  color: var(--om-foreground) !important;
+  border-color: rgba(var(--om-foreground-rgb), 0.14) !important;
+}
+
+[class*="Modal-module_content"], [class*="Modal-module_modal"], [role="dialog"], dialog,
+[class*="Stats-module"], [class*="Help-module"], [class*="Settings-module"], [class*="Page-module_page"] {
+  background-color: var(--om-dark-background) !important;
+  color: var(--om-foreground) !important;
+  border-color: rgba(var(--om-foreground-rgb), 0.2) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+[class*="Modal-module_modalOverlay"], [data-testid="modal-overlay"] { background-color: rgba(var(--om-darker-background-rgb), 0.75) !important; }
+
+[class*="Toast-module_toast"] { background: var(--om-foreground) !important; color: var(--om-background) !important; border-radius: 0 !important; }
+
+button { border-radius: 0 !important; }
+[class*="Stats-module"] button, [class*="Footer-module"] button, button[class*="share" i] {
+  background: var(--om-accent) !important; color: var(--oma-on-accent) !important;
+}
+svg path[fill="#121212"], svg path[fill="#000"], svg path[fill="black"] { fill: currentColor; }
+.pz-icon, [class*="icon" i] svg { color: var(--om-foreground); }
+
+/* Subscribe, ads, app promos, the games nav. */
+[class*="Banner-module"], [class*="Footer-module_container"], #menu-button, [class*="Ad-module_adContainer"], #ad-top, .SkipNav-module_skipNav__MFptJ, [class*="SkipNav-module"], [data-testid="onsite-messaging-unit-GamesSubscribeCTA"], .oma_welcome-subscribe-cta,
+[class*="subscribe" i]:not(body):not(html), [id*="ad-" i][id*="top" i], [class*="Ad-module"], [class*="ad-unit" i],
+[class*="Promo" i], [class*="AppPromo" i], [class*="gdpr" i], #standalone-footer, footer.pz-footer {
+  display: none !important;
+}
+
+/* The pz page chrome used by Connections, Strands and the puzzles pages. */
+.pz-page, .pz-content, .pz-section, .pz-game-wrapper, .pz-game-screen, .pz-game-field, #pz-game-root,
+.pz-game-title-bar, .pz-game-toolbar, .pz-row, .pz-module {
+  background-color: var(--om-background) !important;
+  color: var(--om-foreground) !important;
+  border-color: rgba(var(--om-foreground-rgb), 0.14) !important;
+}
+.pz-game-toolbar { border-bottom: 1px solid rgba(var(--om-foreground-rgb), 0.14) !important; }
+.pz-game-title-bar h1, .pz-game-title, .pz-game-date { color: var(--om-foreground) !important; font-family: var(--om-font) !important; }
+.pz-game-date { color: rgba(var(--om-foreground-rgb), 0.6) !important; }
+.pz-game-title-bar { padding-top: 12px !important; padding-bottom: 12px !important; }
+.pz-game-title-bar h1, .pz-game-title-bar h1 * { font-size: 20px !important; line-height: 1.3 !important; }
+.pz-game-title-bar { min-height: 0 !important; height: auto !important; }
+.pz-game-toolbar, .pz-game-toolbar .pz-row, [class*="Toolbar-module_header"], [class*="Toolbar-module_toolbar"], [class*="ToolbarAdapter-module"] {
+  background: transparent !important; border: none !important;
+}
+
+/* The site header and nav are NYT's, not the game's. */
+header.pz-header, .pz-nav, #js-global-nav, .pz-nav-drawer, .pz-ad-box, [data-testid="ad-top"], [data-testid="ad-bottom"],
+.pz-footer, footer.pz-footer, #banner-portal, .skip-link, [data-testid="google-one-tap"], .connections-oma-cta-wrapper,
+[data-testid="moment-btn-login"], [data-testid="moment-btn-subscribe"], #portal-editorial-content {
+  display: none !important;
+}
+
+/* Welcome moments: the colored splash becomes the theme background. */
+[class*="_moment_"], [class*="_momentWrapper_"], .pz-moment, [data-testid="moment-wrapper"] {
+  background: var(--om-background) !important;
+  background-color: var(--om-background) !important;
+  color: var(--om-foreground) !important;
+}
+.pz-moment__button { border-radius: 0 !important; border: 1px solid rgba(var(--om-foreground-rgb), 0.4) !important; background: transparent !important; color: var(--om-foreground) !important; }
+.pz-moment__button.primary { background: var(--om-accent) !important; color: var(--oma-on-accent) !important; border-color: var(--om-accent) !important; }
+[class*="_momentIcon_"] { filter: grayscale(1) contrast(1.2); opacity: 0.85; }
+
+/* The pre-game ad interstitial: the ad hidden, its Continue button clicked
+   by the adapter. */
+[class*="AdInterstitial-module_adSlug"], [class*="AdInterstitial-module_ad"] { display: none !important; }
+[class*="AdInterstitial-module_modalOverlay"] { background: var(--om-background) !important; }
+[class*="Skip-module_skipButton"] { background: var(--om-dark-background) !important; color: var(--om-foreground) !important; }
+
+[class*="ToolbarItem-module"] { background-color: transparent !important; color: var(--om-foreground) !important; border-color: transparent !important; }
+[class*="ToolbarItem-module"]:hover { background-color: rgba(var(--om-foreground-rgb), 0.08) !important; }

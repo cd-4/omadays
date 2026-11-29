@@ -1,0 +1,48 @@
+/* --- Strands -----------------------------------------------------------------
+   Letters on the theme background; the path being built in the accent,
+   found theme words in green, the spangram in yellow. The site paints these
+   from its --bg-strands-* tokens (inline styles and the SVG path lines), so
+   remapping the tokens recolors both. */
+
+:root, html, body, .dark, [data-mode], [data-mode="dark"].display-settings-enabled, .pz-game-field {
+  --bg-strands-hint: var(--om-accent) !important;
+  --text-strands-hint: var(--om-accent) !important;
+  --bg-strands-theme: var(--om-green) !important;
+  --bg-spangram: var(--om-yellow) !important;
+  --text-spangram: var(--om-yellow) !important;
+  --text-strands-theme: var(--om-green) !important;
+  --text-strands-theme-emphasis: var(--om-green) !important;
+  --text-strands-theme-light: var(--om-green) !important;
+  --bg-strands: var(--om-background) !important;
+}
+
+[data-testid^="strands-letter-"] {
+  color: var(--om-foreground) !important;
+  border-radius: 0 !important;
+  font-family: var(--om-font) !important;
+}
+/* The site's own focus ring follows clicks around; the omadays cursor is
+   the only one shown. */
+[data-testid^="strands-letter-"]:focus, [data-testid^="strands-letter-"]:focus-visible { outline: none !important; }
+[data-testid^="strands-letter-"][style*="background"] { color: var(--om-background) !important; }
+[data-testid^="strands-letter-"][data-om-cursor] { outline: 2px solid var(--om-foreground) !important; outline-offset: 2px !important; box-shadow: none !important; }
+/* The word being typed: its path, before it is sent to the board. */
+[data-testid^="strands-letter-"][data-om-path] {
+  background: rgba(var(--om-accent-rgb), 0.25) !important;
+  outline: 1px solid var(--om-accent) !important;
+}
+[data-testid^="strands-letter-"][data-om-path="last"] { outline-width: 2px !important; }
+.styles-module_wrapper__k5zDh line, .styles-module_wrapper__k5zDh path { stroke-linecap: square; }
+
+[class*="riddle-module_riddle"] { border-radius: 0 !important; border-color: rgba(var(--om-foreground-rgb), 0.2) !important; background: var(--om-dark-background) !important; }
+[class*="riddle-module_label"] { background: var(--om-accent) !important; color: var(--oma-on-accent) !important; }
+[class*="riddle-module_clue"] { color: var(--om-foreground) !important; }
+[data-testid="strands-word-progress"] { color: var(--om-accent) !important; }
+
+[class*="hint-module"] button { border-radius: 0 !important; border-color: rgba(var(--om-foreground-rgb), 0.35) !important; color: var(--om-foreground) !important; }
+[class*="hint-module_overlay"] { background: var(--om-accent) !important; color: var(--oma-on-accent) !important; }
+[class*="bubbles-module"] { display: none !important; }
+[class*="styles-module_resultsButton"] { border-radius: 0 !important; background: var(--om-accent) !important; color: var(--oma-on-accent) !important; }
+
+/* The companion-article link in the toolbar leaves the game. */
+a[aria-label^="Forum"] { display: none !important; }
