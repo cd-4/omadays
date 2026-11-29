@@ -227,7 +227,7 @@ Window {
     if (!msg || typeof msg !== "object") return
     if (index !== root.current && msg.type !== "done" && msg.type !== "hints") return
     if (msg.type === "tab") {
-      if (msg.delta === 1 || msg.delta === -1) root.step(msg.delta)
+      if (msg.delta === 1 || msg.delta === -1) tabKeys.fromPage(msg.delta)
       else if (typeof msg.index === "number" && msg.index >= 0 && msg.index < Games.list.length) root.open(Math.floor(msg.index))
     } else if (msg.type === "done") {
       var d = Object.assign({}, root.done)
@@ -243,8 +243,10 @@ Window {
     }
   }
 
-  Shortcut { sequences: ["Tab", "Ctrl+Tab"]; context: Qt.ApplicationShortcut; onActivated: root.step(1) }
-  Shortcut { sequences: ["Shift+Tab", "Ctrl+Shift+Tab", "Backtab", "Shift+Backtab", "Ctrl+Backtab"]; context: Qt.ApplicationShortcut; onActivated: root.step(-1) }
+  TabKeys {
+    id: tabKeys
+    onStep: function(delta) { root.step(delta) }
+  }
   Shortcut { sequence: "Ctrl+R"; context: Qt.ApplicationShortcut; onActivated: { var v = root.currentView(); if (v) v.reload() } }
   Shortcut { sequence: "Alt+Home"; context: Qt.ApplicationShortcut; onActivated: { var v = root.currentView(); if (v) v.url = root.game.url } }
   Shortcut { sequence: "Alt+Left"; context: Qt.ApplicationShortcut; onActivated: { var v = root.currentView(); if (v && v.canGoBack) v.goBack() } }

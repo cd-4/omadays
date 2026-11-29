@@ -61,7 +61,12 @@ o.bind("SUPER + CTRL + G", "Omadays", { ipc = "omadays.toggle" })
 
 ```bash
 QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests/tst_host.qml
+QT_QPA_PLATFORM=offscreen QSG_RHI_BACKEND=opengl /usr/lib/qt6/bin/qmltestrunner -input tests/tst_tabkeys.qml
 tests/probe.sh wordle tests/out      # load one game offscreen, save a screenshot
 ```
 
 Probes use an off-the-record profile and never touch your real progress.
+
+## Adding a game
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
