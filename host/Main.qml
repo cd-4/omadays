@@ -451,7 +451,7 @@ Window {
             onContextMenuRequested: function(request) { request.accepted = true }
             onLoadingChanged: function(info) {
               if (root.probeDir) console.warn("omadays load", slot.g.id, info.status, info.errorString)
-              if (root.probeDir && slot.index === root.current && info.status === WebEngineView.LoadSucceededStatus) probe.restart()
+              if (root.probeDir && !root.tourStep && slot.index === root.current && info.status === WebEngineView.LoadSucceededStatus) probe.restart()
             }
           }
         }
@@ -547,6 +547,56 @@ Window {
     }
   }
 
+  // With --probe=<dir> --probe-tour=<ms>, every tab is opened in turn, as a
+  // player would, and shown for <ms>. Each page's load stats go to
+  // <dir>/tour.json; then the popup idles on the last tab for --probe-idle
+  // ms (so a memory sampler can watch idle tabs) and quits.
+  readonly property int tourStep: Number(args["probe-tour"] || 0)
+  property int tourIndex: -1
+  property var tourStats: ({})
+
+  readonly property string statsJs: "(function(){" +
+    "var n=performance.getEntriesByType('navigation')[0]||{};" +
+    "var r=performance.getEntriesByType('resource');var hosts={};var bytes=n.transferSize||0;" +
+    "r.forEach(function(e){try{var h=new URL(e.name).hostname;hosts[h]=(hosts[h]||0)+1}catch(x){}bytes+=e.transferSize||0});" +
+    "return JSON.stringify({load:Math.round(n.loadEventEnd||0),dcl:Math.round(n.domContentLoadedEventEnd||0)," +
+    "requests:r.length+1,bytes:bytes,hosts:hosts})})()"
+
+  Timer {
+    id: tour
+    interval: root.tourStep
+    onTriggered: root.tourNext()
+  }
+
+  Timer {
+    id: tourIdle
+    interval: Number(root.args["probe-idle"] || 0)
+    onTriggered: Qt.quit()
+  }
+
+  function tourNext() {
+    var view = root.currentView()
+    var finish = function() {
+      if (root.tourIndex + 1 < Games.list.length) {
+        root.tourIndex++
+        root.open(root.tourIndex)
+        tour.restart()
+      } else {
+        root.writeFile(root.probeDir + "/tour.json", JSON.stringify(root.tourStats, null, 1))
+        root.writeFile(root.probeDir + "/tour.idle", String(Date.now()))
+        tourIdle.start()
+      }
+    }
+    if (root.tourIndex < 0 || !view) { finish(); return }
+    var id = root.game.id
+    view.runJavaScript(root.statsJs, function(json) {
+      var stats = Object.assign({}, root.tourStats)
+      try { stats[id] = JSON.parse(json) } catch (e) { stats[id] = { error: String(json) } }
+      root.tourStats = stats
+      finish()
+    })
+  }
+
   Component.onCompleted: {
     Qt.application.name = "omadays"
     Qt.application.organization = "cd-4"
@@ -558,5 +608,6 @@ Window {
     loadTheme()
     loadAdapters()
     root.visible = true
+    if (root.probeDir && root.tourStep > 0) tour.restart()
   }
 }
