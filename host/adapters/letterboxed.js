@@ -21,6 +21,7 @@ function button(pattern) {
 
 function update() {
   var root = document.getElementById("pz-game-root") || document.body
+  if (!root) return  // before <body> exists
   if (/\b(you solved|solved it|congratulations)\b/i.test(String(root.innerText || ""))) om.done(true)
   if (welcome()) {
     var play = button(/^(Play|Continue|Resume)$/i)

@@ -42,6 +42,7 @@ function stepClue(delta) {
 
 function update() {
   var root = document.getElementById("pz-game-root") || document.body
+  if (!root) return  // before <body> exists
   if (/\b(congratulations|you solved|you did it)\b/i.test(String(root.innerText || ""))) om.done(true)
   if (board()) {
     om.hints("type letters · arrows move · Space direction · Enter next clue · Shift+Enter previous · Backspace delete")
