@@ -38,6 +38,10 @@ Window {
   readonly property string themeDir: args["theme-dir"] || ""
   readonly property string fontFamily: args["font"] || "monospace"
   readonly property string probeDir: args["probe"] || ""
+  // A tab out of sight this long is discarded: its page and renderer are
+  // freed, and it reloads when shown again (progress is in the site's own
+  // storage). --discard-after=<ms> overrides it; 0 never discards.
+  readonly property int discardAfter: args["discard-after"] !== undefined ? Number(args["discard-after"]) : 5 * 60 * 1000
   readonly property var game: Games.list[current]
 
   readonly property color fg: pal.foreground
@@ -396,6 +400,29 @@ Window {
         readonly property var view: loader.item
         anchors.fill: parent
         visible: index === root.current
+
+        // Out of sight, a tab is frozen at once (no scripts, timers or
+        // network), and discarded after root.discardAfter. Shown again, it
+        // wakes up, or reloads if it was discarded.
+        onVisibleChanged: {
+          var v = loader.item
+          if (!v) return
+          if (visible) {
+            rest.stop()
+            v.lifecycleState = WebEngineView.LifecycleState.Active
+          } else {
+            v.lifecycleState = WebEngineView.LifecycleState.Frozen
+            if (root.discardAfter > 0) rest.restart()
+          }
+        }
+
+        Timer {
+          id: rest
+          interval: Math.max(1000, root.discardAfter)
+          onTriggered: {
+            if (!slot.visible && loader.item) loader.item.lifecycleState = WebEngineView.LifecycleState.Discarded
+          }
+        }
 
         Loader {
           id: loader

@@ -1,0 +1,78 @@
+# Hosts the popup never contacts: ads, ad auctions, trackers, analytics and
+# survey widgets the games load alongside the puzzle. One domain per line;
+# subdomains are blocked too. bin/omadays turns this into Chromium host
+# resolver rules, so a blocked host fails to resolve and nothing downloads.
+#
+# Deliberately not blocked, because a game or its login needs them: the
+# games' own hosts, www/static01/a1.nyt.com, samizdat-graphql, als-svc,
+# purr and eg.nytimes.com (account and entitlement), dd.nytimes.com (bot
+# check), accounts.google.com and www.google.com (sign-in), supabase.co and
+# azurewebsites.net (game backends), fonts and jsdelivr (assets).
+
+# Ad servers and auctions
+doubleclick.net
+googlesyndication.com
+googleadservices.com
+adtrafficquality.google
+amazon-adsystem.com
+advertising.a2z.com
+casalemedia.com
+3lift.com
+rubiconproject.com
+pubmatic.com
+openx.net
+openxcdn.net
+criteo.com
+criteo.net
+media.net
+dotomi.com
+bidswitch.net
+adsrvr.org
+yieldmo.com
+kargo.com
+seedtag.com
+smilewanted.com
+onetag-sys.com
+the-ozone-project.com
+connatix.com
+postrelease.com
+creativecdn.com
+33across.com
+scope3.com
+journeymv.com
+pubnation.com
+mediavine.com
+ccgateway.net
+scriptwrapper.com
+grow.me
+rapidedge.io
+pghub.io
+geoedge.be
+
+# Identity and data brokers
+privacymanager.io
+id5-sync.com
+id5-tech.io
+intentiq.com
+rlcdn.com
+liadm.com
+crwdcntrl.net
+uidapi.com
+optable.co
+opecloud.com
+receptivity.io
+storejs.s3.us-west-2.amazonaws.com
+
+# Analytics, measurement, surveys, chat
+google-analytics.com
+analytics.google.com
+googletagmanager.com
+scorecardresearch.com
+brandmetrics.com
+bmtrcs.com
+iteratehq.com
+plausible.io
+cloudflareinsights.com
+facebook.com
+a.et.nytimes.com
+customerchat.nytimes.com
