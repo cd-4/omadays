@@ -63,17 +63,20 @@
   --error-background: var(--om-lighter-background) !important;
   --wordle-bot-background: var(--om-dark-background) !important;
 
-  --color-correct: var(--om-green) !important;
-  --color-present: var(--om-yellow) !important;
+  /* Wordle keeps its own green and yellow: they are the clues. */
+  --oma-wordle-correct: #6aaa64;
+  --oma-wordle-present: #c9b458;
+  --color-correct: var(--oma-wordle-correct) !important;
+  --color-present: var(--oma-wordle-present) !important;
   --color-absent: var(--om-lighter-background) !important;
-  --color-correct-high-contrast: var(--om-green) !important;
+  --color-correct-high-contrast: var(--oma-wordle-correct) !important;
   --tile-text-color: var(--om-foreground) !important;
   --key-text-color: var(--om-foreground) !important;
   --key-evaluated-text-color: var(--om-foreground) !important;
   --key-evaluated-text-color-absent: rgba(var(--om-foreground-rgb), 0.45) !important;
   --key-bg: rgba(var(--om-foreground-rgb), 0.12) !important;
-  --key-bg-correct: var(--om-green) !important;
-  --key-bg-present: var(--om-yellow) !important;
+  --key-bg-correct: var(--oma-wordle-correct) !important;
+  --key-bg-present: var(--oma-wordle-present) !important;
   --key-bg-absent: var(--om-dark-background) !important;
   --opacity-50: rgba(var(--om-darker-background-rgb), 0.6) !important;
 }
