@@ -49,6 +49,11 @@ Add an entry to `list` in `host/games.js`, in the position you want its tab:
 | `url` | The page the tab opens. Must be `https://`. |
 | `hosts` | Domains the tab may navigate within; subdomains included. Links anywhere else open in the default browser. |
 
+If the new site loads ad or tracking hosts, add them to `host/blocklist.txt`
+(one domain per line, subdomains included), then check the game still loads
+with `tests/probe.sh`. Never block a host the game, its login or its assets
+need.
+
 Alt + 1…0 and Alt + - jump to the first eleven games in the list (starred
 games come first); later games are reached with Tab.
 

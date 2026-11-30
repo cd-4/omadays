@@ -31,6 +31,10 @@
 
   var log = console.log.bind(console)
 
+  // Keep every resource timing (the default buffer stops at 250), so the
+  // popup's load stats count all of a page's requests.
+  try { performance.setResourceTimingBufferSize(5000) } catch (e) {}
+
   om.send = function (msg) {
     try { log("__omadays__ " + JSON.stringify(msg)) } catch (e) {}
   }

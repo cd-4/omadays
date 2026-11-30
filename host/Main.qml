@@ -54,6 +54,10 @@ Window {
   readonly property string themeDir: args["theme-dir"] || ""
   readonly property string fontFamily: args["font"] || "monospace"
   readonly property string probeDir: args["probe"] || ""
+  // A tab out of sight this long is discarded: its page and renderer are
+  // freed, and it reloads when shown again (progress is in the site's own
+  // storage). --discard-after=<ms> overrides it; 0 never discards.
+  readonly property int discardAfter: args["discard-after"] !== undefined ? Number(args["discard-after"]) : 5 * 60 * 1000
   readonly property var game: Games.list[current]
 
   readonly property color fg: pal.foreground
@@ -453,6 +457,29 @@ Window {
         anchors.fill: parent
         visible: index === root.current
 
+        // Out of sight, a tab is frozen at once (no scripts, timers or
+        // network), and discarded after root.discardAfter. Shown again, it
+        // wakes up, or reloads if it was discarded.
+        onVisibleChanged: {
+          var v = loader.item
+          if (!v) return
+          if (visible) {
+            rest.stop()
+            v.lifecycleState = WebEngineView.LifecycleState.Active
+          } else {
+            v.lifecycleState = WebEngineView.LifecycleState.Frozen
+            if (root.discardAfter > 0) rest.restart()
+          }
+        }
+
+        Timer {
+          id: rest
+          interval: Math.max(1000, root.discardAfter)
+          onTriggered: {
+            if (!slot.visible && loader.item) loader.item.lifecycleState = WebEngineView.LifecycleState.Discarded
+          }
+        }
+
         Loader {
           id: loader
           anchors.fill: parent
@@ -507,7 +534,7 @@ Window {
             onContextMenuRequested: function(request) { request.accepted = true }
             onLoadingChanged: function(info) {
               if (root.probeDir) console.warn("omadays load", slot.g.id, info.status, info.errorString)
-              if (root.probeDir && slot.index === root.current && info.status === WebEngineView.LoadSucceededStatus) probe.restart()
+              if (root.probeDir && !root.tourStep && slot.index === root.current && info.status === WebEngineView.LoadSucceededStatus) probe.restart()
             }
           }
         }
@@ -603,6 +630,56 @@ Window {
     }
   }
 
+  // With --probe=<dir> --probe-tour=<ms>, every tab is opened in turn, as a
+  // player would, and shown for <ms>. Each page's load stats go to
+  // <dir>/tour.json; then the popup idles on the last tab for --probe-idle
+  // ms (so a memory sampler can watch idle tabs) and quits.
+  readonly property int tourStep: Number(args["probe-tour"] || 0)
+  property int tourIndex: -1
+  property var tourStats: ({})
+
+  readonly property string statsJs: "(function(){" +
+    "var n=performance.getEntriesByType('navigation')[0]||{};" +
+    "var r=performance.getEntriesByType('resource');var hosts={};var bytes=n.transferSize||0;" +
+    "r.forEach(function(e){try{var h=new URL(e.name).hostname;hosts[h]=(hosts[h]||0)+1}catch(x){}bytes+=e.transferSize||0});" +
+    "return JSON.stringify({load:Math.round(n.loadEventEnd||0),dcl:Math.round(n.domContentLoadedEventEnd||0)," +
+    "requests:r.length+1,bytes:bytes,hosts:hosts})})()"
+
+  Timer {
+    id: tour
+    interval: root.tourStep
+    onTriggered: root.tourNext()
+  }
+
+  Timer {
+    id: tourIdle
+    interval: Number(root.args["probe-idle"] || 0)
+    onTriggered: Qt.quit()
+  }
+
+  function tourNext() {
+    var view = root.currentView()
+    var finish = function() {
+      if (root.tourIndex + 1 < Games.list.length) {
+        root.tourIndex++
+        root.open(root.tourIndex)
+        tour.restart()
+      } else {
+        root.writeFile(root.probeDir + "/tour.json", JSON.stringify(root.tourStats, null, 1))
+        root.writeFile(root.probeDir + "/tour.idle", String(Date.now()))
+        tourIdle.start()
+      }
+    }
+    if (root.tourIndex < 0 || !view) { finish(); return }
+    var id = root.game.id
+    view.runJavaScript(root.statsJs, function(json) {
+      var stats = Object.assign({}, root.tourStats)
+      try { stats[id] = JSON.parse(json) } catch (e) { stats[id] = { error: String(json) } }
+      root.tourStats = stats
+      finish()
+    })
+  }
+
   Component.onCompleted: {
     Qt.application.name = "omadays"
     Qt.application.organization = "cd-4"
@@ -614,5 +691,6 @@ Window {
     loadTheme()
     loadAdapters()
     root.visible = true
+    if (root.probeDir && root.tourStep > 0) tour.restart()
   }
 }

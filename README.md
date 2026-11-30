@@ -41,6 +41,10 @@ and a red ✗ one you've lost (Wordle, Connections). Stars are kept in
   screens, the ✓ and share). `common.*` is shared by all games, `nyt.*` by the
   NYT ones. The palette comes from the current theme's `colors.toml` and
   follows theme switches live.
+- `host/blocklist.txt`: ad, tracker and analytics hosts the popup never
+  contacts. Games you haven't looked at for 5 minutes are frozen and then
+  unloaded (they reload, with your progress, when you return), which keeps
+  the popup near 300 MiB instead of 2–3 GiB.
 
 Links to other sites open in your default browser. Pages are untrusted: they
 can only send the popup a few validated messages (switch tab, mark done,
@@ -69,6 +73,8 @@ tests/probe.sh wordle tests/out      # load one game offscreen, save a screensho
 ```
 
 Probes use an off-the-record profile and never touch your real progress.
+`tests/measure.sh` tours every game and reports load times, requests and
+memory.
 
 ## Adding a game
 
