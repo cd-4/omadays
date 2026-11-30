@@ -8,9 +8,14 @@
 //   arrows/hjkl move the cursor over the chain slots and the word bank
 //   Space       pick up the word under the cursor; Space again drops it on
 //               the slot or bank spot under the cursor (swapping if taken)
-//   Enter       drop (while holding a word), otherwise Check Answers
+//   Shift+Space add the word under the cursor to the held group (or take it
+//               out); Shift+J/K move and grab as they go
+//   R           reverse the held group's order
+//               A held group drops into consecutive slots from the cursor
+//               down, in the order shown by the numbers on its words.
+//   Enter       drop (while holding), otherwise Check Answers
 //   Backspace   send the word in a chain slot back to the bank
-//   Esc         put the held word down without moving it
+//   Esc         put the held words down without moving them
 //   C           Clear Board
 
 var BLUE = "rgb(90, 159, 225)"
@@ -85,12 +90,75 @@ function drag(from, to) {
   }
 }
 
-var picked = null
-function setPicked(zone) {
-  if (picked) picked.removeAttribute("data-om-untravl-picked")
-  picked = zone
-  if (zone) zone.setAttribute("data-om-untravl-picked", "")
+// The held words, in drop order. Words, not elements: React replaces the
+// zone elements whenever a word moves. Each held word is marked with its
+// place in the group.
+var held = []
+function zoneOf(word) {
+  var list = zones()
+  for (var i = 0; i < list.length; i++) if (wordIn(list[i]) === word) return list[i]
+  return null
+}
+function paintHeld() {
+  held = held.filter(function (w) { return !!zoneOf(w) })
+  zones().forEach(function (z) {
+    var k = held.indexOf(wordIn(z))
+    var want = k < 0 ? null : (held.length > 1 ? String(k + 1) : "")
+    if (want === null) { if (z.hasAttribute("data-om-untravl-picked")) z.removeAttribute("data-om-untravl-picked") }
+    else if (z.getAttribute("data-om-untravl-picked") !== want) z.setAttribute("data-om-untravl-picked", want)
+    // The order number is shown before the word itself, on its text element.
+    var text = z.querySelector('div[dir="auto"]')
+    if (text) {
+      if (want) { if (text.getAttribute("data-om-order") !== want) text.setAttribute("data-om-order", want) }
+      else if (text.hasAttribute("data-om-order")) text.removeAttribute("data-om-order")
+    }
+  })
   updateHints()
+}
+function setHeld(words) { held = words; paintHeld() }
+function toggleHeld(zone) {
+  var w = zone && wordIn(zone)
+  if (!w) return
+  var k = held.indexOf(w)
+  if (k >= 0) held.splice(k, 1)
+  else held.push(w)
+  paintHeld()
+}
+function grab(zone) {
+  var w = zone && wordIn(zone)
+  if (w && held.indexOf(w) < 0) { held.push(w); paintHeld() }
+}
+
+// Drop the held words into consecutive slots of the cursor's column, from
+// the cursor down (moved up if the group would run past the last slot).
+// One drag per word, each retried until the board shows it landed.
+var moving = false
+function columnSlots(col) {
+  return zones().filter(function (z) { return column(z) === col })
+    .sort(function (a, b) { return center(a).y - center(b).y })
+}
+function dropHeld(at) {
+  var words = held.slice()
+  setHeld([])
+  if (!at || !words.length) return
+  var col = column(at)
+  var slots = columnSlots(col)
+  var start = Math.max(0, Math.min(slots.indexOf(at), slots.length - words.length))
+  moving = true
+  var i = 0, tries = 0
+  function target(k) { return columnSlots(col)[start + k] || null }
+  function next() {
+    if (i >= words.length) { moving = false; recover(); return }
+    var to = target(i), from = zoneOf(words[i])
+    if (!to || !from) { i++; tries = 0; setTimeout(next, 0); return }
+    if (from === to || wordIn(to) === words[i]) { i++; tries = 0; setTimeout(next, 0); return }
+    // The site ignores a drag while the last drop is still settling, so a
+    // move that hasn't landed is tried again, a few times at most.
+    if (tries++ >= 5) { i++; tries = 0; setTimeout(next, 0); return }
+    drag(from, to)
+    setTimeout(next, 350)
+  }
+  next()
 }
 
 function buttonWithText(re) {
@@ -154,7 +222,7 @@ function recover() {
 // positions; they are dropped.
 om.onKey(function (e) {
   if (!busy && !modalOpen()) recover()
-  return busy && !e.ctrlKey && !e.altKey && !e.metaKey && /^(Arrow| |Enter|Backspace|[hjkl]$)/.test(e.key)
+  return (busy || moving) && !e.ctrlKey && !e.altKey && !e.metaKey && /^(Arrow| |Enter|Backspace|[hjklHJKLrR]$)/.test(e.key)
 })
 
 var cursor = om.cursor({
@@ -162,15 +230,14 @@ var cursor = om.cursor({
   vim: true,
   enabled: function () { return !modalOpen() },
   activateKeys: [" "],
-  activate: function (zone) {
-    if (!picked) {
-      if (wordIn(zone)) setPicked(zone)
+  activate: function (zone, e) {
+    if (e.shiftKey) { toggleHeld(zone); return }
+    if (!held.length) {
+      if (wordIn(zone)) setHeld([wordIn(zone)])
       return
     }
-    if (picked === zone) { setPicked(null); return }
-    var from = picked
-    setPicked(null)
-    drag(from, zone)
+    if (held.length === 1 && held[0] === wordIn(zone)) { setHeld([]); return }
+    dropHeld(zone)
   }
 })
 
@@ -181,12 +248,23 @@ om.onKey(function (e) {
     if (/^(Arrow|[hjkl]$)/.test(e.key)) return true
     return false
   }
-  if (e.key === "Escape" && picked) { setPicked(null); return true }
+  if (e.key === "Escape" && held.length) { setHeld([]); return true }
+  // Shift+J/K move the cursor and grab as they go.
+  if (e.shiftKey && /^[JK]$/.test(e.key)) {
+    if (!cursor.current) return true
+    grab(cursor.current)
+    var down = e.key === "J"
+    var col = column(cursor.current), from = center(cursor.current)
+    var next = zones().filter(function (z) {
+      return column(z) === col && (down ? center(z).y > from.y + 4 : center(z).y < from.y - 4)
+    }).sort(function (a, b) { return down ? center(a).y - center(b).y : center(b).y - center(a).y })[0]
+    if (next) { cursor.set(next); grab(next) }
+    return true
+  }
+  if ((e.key === "r" || e.key === "R") && held.length) { held.reverse(); paintHeld(); return true }
   if (e.key === "Enter") {
-    if (picked && cursor.current && cursor.current !== picked) {
-      var from = picked, to = cursor.current
-      setPicked(null)
-      drag(from, to)
+    if (held.length && cursor.current) {
+      dropHeld(cursor.current)
       return true
     }
     var check = buttonWithText(/^(Check Answers|Show Score)$/)
@@ -216,16 +294,20 @@ function dismiss() {
   return false
 }
 
+var lastHints = ""
 function updateHints() {
-  om.hints(picked
-    ? "hjkl/arrows choose a spot  ·  Space/Enter drop  ·  Esc cancel"
-    : "hjkl/arrows move  ·  Space pick up  ·  Enter check  ·  Backspace unplace  ·  C clear")
+  var text = held.length > 1
+    ? "Holding " + held.length + "  ·  hjkl choose a spot  ·  Space/Enter drop  ·  Shift+Space add/remove  ·  R reverse  ·  Esc cancel"
+    : held.length
+      ? "hjkl choose a spot  ·  Space/Enter drop  ·  Shift+Space or Shift+J/K grab more  ·  Esc cancel"
+      : "hjkl/arrows move  ·  Space pick up  ·  Shift+Space grab several  ·  Enter check  ·  Backspace unplace  ·  C clear"
+  if (text !== lastHints) { lastHints = text; om.hints(text) }
 }
 
 var dismissals = 0
 om.every(700, function () {
   if (dismissals < 12 && onboarding()) { if (dismiss()) dismissals++ }
-  if (picked && !document.contains(picked)) setPicked(null)
+  paintHeld()
   recover()
   om.done(!!headingVisible(/^(Nice work!|Congratulations!)$/))
 })

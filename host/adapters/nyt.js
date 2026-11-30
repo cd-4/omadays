@@ -4,32 +4,6 @@
 
 var nyt = {}
 
-nyt.contrast = function () {
-  // --oma-on-<color>: whichever of the theme's background and foreground
-  // reads better on that fill.
-  function lum(hex) {
-    var n = parseInt(String(hex).slice(1), 16)
-    var c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
-      v /= 255
-      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
-    })
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
-  }
-  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
-  function apply() {
-    var t = om.theme, root = document.documentElement
-    if (!root || !t) return
-    ;["green", "yellow", "accent", "red", "blue", "magenta", "cyan", "orange", "muted", "lighter_background", "selection"].forEach(function (k) {
-      if (!t[k]) return
-      var on = ratio(t[k], t.background) >= ratio(t[k], t.foreground) ? t.background : t.foreground
-      root.style.setProperty("--oma-on-" + k.replace(/_/g, "-"), on)
-    })
-  }
-  var set = om.setTheme
-  om.setTheme = function (theme) { set(theme); apply() }
-  apply()
-}
-
 // The site's dark mode, so its dark-only rules (recolored in the CSS) apply
 // rather than its light ones.
 nyt.darkMode = function () {
@@ -111,7 +85,6 @@ nyt.share = function (openResults) {
   }
 }
 
-nyt.contrast()
 nyt.darkMode()
 om.ready(function () {
   nyt.autoStart()

@@ -75,10 +75,28 @@
     return ((n >> 16) & 255) + ", " + ((n >> 8) & 255) + ", " + (n & 255)
   }
 
+  // --oma-on-<color>: whichever of the theme's background and foreground
+  // reads better on that fill, so text on colored fills stays legible in
+  // light and dark themes alike.
+  function lum(hex) {
+    var n = parseInt(String(hex).slice(1), 16)
+    var c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
+      v /= 255
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+    })
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+  }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+
   om.setTheme = function (theme) {
     om.theme = theme
     var root = document.documentElement
     if (!root) return
+    ;["green", "yellow", "accent", "red", "blue", "magenta", "cyan", "orange", "muted", "lighter_background", "selection"].forEach(function (k) {
+      if (!/^#[0-9a-f]{6}$/i.test(theme[k] || "") || !theme.background || !theme.foreground) return
+      var on = ratio(theme[k], theme.background) >= ratio(theme[k], theme.foreground) ? theme.background : theme.foreground
+      root.style.setProperty("--oma-on-" + k.replace(/_/g, "-"), on)
+    })
     var keys = Object.keys(theme)
     for (var i = 0; i < keys.length; i++) {
       var key = keys[i], value = theme[key]

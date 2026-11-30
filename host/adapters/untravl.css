@@ -5,6 +5,11 @@
 
 #root, #root > div { background: var(--om-background) !important; }
 
+/* React Native Web gives every text element a default black from a class
+   rule. Text that sets no color of its own takes its parent's (mapped)
+   color instead; inline colors still win over this. */
+body div[dir="auto"] { color: inherit; }
+
 /* Page and panel backgrounds. */
 body [style*="background-color: rgb(0, 0, 0)"],
 body [style*="background-color:rgba(0,0,0,1.00)"],
@@ -39,7 +44,8 @@ body [style*="color: rgb(22, 26, 30)"] { color: var(--om-foreground) !important;
 
 /* Start and end words. */
 body [style*="background-color: rgb(90, 159, 225)"] { background-color: var(--om-accent) !important; }
-body [style*="background-color: rgb(90, 159, 225)"] [style*="color: rgb(0, 0, 0)"] { color: var(--om-background) !important; }
+body [style*="background-color: rgb(90, 159, 225)"],
+body [style*="background-color: rgb(90, 159, 225)"] * { color: var(--oma-on-accent) !important; }
 body [style*="color: rgb(90, 159, 225)"] { color: var(--om-accent) !important; }
 
 /* Correct (and the Check button), incorrect (and Clear Board). */
@@ -47,8 +53,12 @@ body [style*="background-color: rgb(27, 187, 163)"],
 body [style*="background-color:rgba(27,187,163,1.00)"] { background-color: var(--om-green) !important; }
 body [style*="color: rgb(27, 187, 163)"] { color: var(--om-green) !important; }
 body [style*="background-color: rgb(209, 85, 140)"] { background-color: var(--om-red) !important; }
+body [style*="background-color: rgb(27, 187, 163)"],
 body [style*="background-color: rgb(27, 187, 163)"] *,
-body [style*="background-color: rgb(209, 85, 140)"] * { color: var(--om-background) !important; }
+body [style*="background-color:rgba(27,187,163,1.00)"],
+body [style*="background-color:rgba(27,187,163,1.00)"] * { color: var(--oma-on-green) !important; }
+body [style*="background-color: rgb(209, 85, 140)"],
+body [style*="background-color: rgb(209, 85, 140)"] * { color: var(--oma-on-red) !important; }
 
 /* Text. */
 body [style*="color: rgb(255, 255, 255)"],
@@ -56,6 +66,10 @@ body [style*="color:rgba(255,255,255,1.00)"] { color: var(--om-foreground) !impo
 body [style*="color: rgba(255, 255, 255, 0.7)"] { color: rgba(var(--om-foreground-rgb), 0.7) !important; }
 body [style*="color: rgba(255, 255, 255, 0.4)"],
 body [style*="color:rgba(255,255,255,0.40)"] { color: rgba(var(--om-foreground-rgb), 0.45) !important; }
+
+/* White in the site's SVGs (the logo's letters and its marks). */
+body svg [fill="#fff"], body svg [fill="#ffffff"], body svg [fill="#FFF"], body svg [fill="white"] { fill: var(--om-foreground) !important; }
+body svg [stroke="#fff"], body svg [stroke="#ffffff"], body svg [stroke="white"] { stroke: var(--om-foreground) !important; }
 
 /* Borders. */
 body [style*="border-bottom-color:rgba(216,216,216"],
@@ -69,6 +83,14 @@ body [style*="border-radius"] { border-radius: 0 !important; }
   outline: 2px solid var(--om-yellow) !important;
   outline-offset: 2px !important;
   box-shadow: 0 0 0 5px rgba(var(--om-yellow-rgb), 0.22) !important;
+}
+
+/* A held group: each word shows its place in the drop order. */
+div[data-om-order]::before {
+  content: attr(data-om-order);
+  display: inline-block; margin-right: 8px; min-width: 16px; padding: 0 3px;
+  text-align: center; font-size: 11px; line-height: 16px; vertical-align: 1px;
+  background: var(--om-yellow); color: var(--oma-on-yellow);
 }
 
 /* Icons are glyphs in icon fonts set inline; keep those fonts. */
