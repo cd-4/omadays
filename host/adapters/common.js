@@ -4,9 +4,10 @@
 //
 // It gives each adapter a small kit on window.__omadays:
 //   om.setTheme(palette)   recolor (the host calls this on a theme switch)
-//   om.send(msg)           message the host: {type:"tab"|"done"|"hints"}
+//   om.send(msg)           message the host: {type:"tab"|"favorite"|"done"|"hints"}
 //   om.hints(text)         the key hints shown in the popup's footer
-//   om.done(bool)          mark today's puzzle finished in the tab strip
+//   om.done(state)         mark today's puzzle in the tab strip: true when it
+//                          is finished (a ✓), "lost" when it was failed (a ✗)
 //   om.click(el)           a full pointer + mouse + click sequence
 //   om.press(key, opts)    a synthetic keydown/keyup on the active element
 //   om.visible(el)         on screen and not hidden
@@ -53,7 +54,7 @@
   }
 
   om.done = function (value) {
-    value = value === true
+    value = value === "lost" ? "lost" : value === true
     if (value === om.isDone) return
     om.isDone = value
     om.send({ type: "done", value: value })
@@ -177,6 +178,12 @@
     if (e.__omadaysSynthetic) return
     // Tab moves between games, never through the page. The host normally
     // takes it first; this covers a page that grabs it.
+    // * stars the game, so it heads the list.
+    if (e.key === "*" && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      e.preventDefault(); e.stopImmediatePropagation()
+      om.send({ type: "favorite" })
+      return
+    }
     if (e.key === "Tab" && !e.altKey && !e.metaKey) {
       e.preventDefault(); e.stopImmediatePropagation()
       om.send({ type: "tab", delta: e.shiftKey ? -1 : 1 })
@@ -248,6 +255,15 @@
       // site re-rendered): drop the stale outline.
       if (state.el && items().indexOf(state.el) === -1) mark(null)
       if (e.ctrlKey || e.altKey || e.metaKey) return false
+      // With `vim: true`, h j k l move like the arrows.
+      if (options.vim && !e.shiftKey) {
+        switch (e.key) {
+          case "h": return move(-1, 0)
+          case "j": return move(0, 1)
+          case "k": return move(0, -1)
+          case "l": return move(1, 0)
+        }
+      }
       switch (e.key) {
         case "ArrowLeft": return move(-1, 0)
         case "ArrowRight": return move(1, 0)

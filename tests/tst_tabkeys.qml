@@ -13,10 +13,12 @@ Item {
   height: 300
 
   property int position: 0
+  property int stars: 0
 
   TabKeys {
     id: keys
     onStep: function(delta) { top.position += delta }
+    onFavorite: top.stars++
   }
 
   WebEngineView {
@@ -24,9 +26,13 @@ Item {
     anchors.fill: parent
     url: "data:text/html,<input autofocus><script>" +
       "addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();" +
-      "console.log('__omadays__ '+JSON.stringify({type:'tab',delta:e.shiftKey?-1:1}))}},true)</script>"
+      "console.log('__omadays__ '+JSON.stringify({type:'tab',delta:e.shiftKey?-1:1}))}" +
+      "if(e.key==='*'){e.preventDefault();console.log('__omadays__ '+JSON.stringify({type:'favorite'}))}},true)</script>"
     onJavaScriptConsoleMessage: function(level, message) {
-      if (message.indexOf("__omadays__ ") === 0) keys.fromPage(JSON.parse(message.slice(12)).delta)
+      if (message.indexOf("__omadays__ ") !== 0) return
+      var msg = JSON.parse(message.slice(12))
+      if (msg.type === "favorite") keys.favoriteFromPage()
+      else keys.fromPage(msg.delta)
     }
   }
 
@@ -39,6 +45,7 @@ Item {
       web.forceActiveFocus()
       wait(300)
       top.position = 0
+      top.stars = 0
     }
 
     function test_tab_moves_forward_once() {
@@ -58,6 +65,13 @@ Item {
       keyClick(Qt.Key_Tab); wait(200)
       keyClick(Qt.Key_Backtab, Qt.ShiftModifier); wait(200)
       compare(top.position, 1)
+    }
+
+    function test_star_toggles_once() {
+      keyClick(Qt.Key_Asterisk, Qt.ShiftModifier)
+      wait(300)
+      compare(top.stars, 1)
+      compare(top.position, 0)
     }
 
     function test_one_press_through_both_paths_counts_once() {

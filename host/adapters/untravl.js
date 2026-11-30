@@ -5,7 +5,7 @@
 // adapter adds a keyboard model on top and performs each move by replaying a
 // pointer drag from one zone's center to another's:
 //
-//   arrows      move the cursor over the chain slots and the word bank
+//   arrows/hjkl move the cursor over the chain slots and the word bank
 //   Space       pick up the word under the cursor; Space again drops it on
 //               the slot or bank spot under the cursor (swapping if taken)
 //   Enter       drop (while holding a word), otherwise Check Answers
@@ -154,11 +154,12 @@ function recover() {
 // positions; they are dropped.
 om.onKey(function (e) {
   if (!busy && !modalOpen()) recover()
-  return busy && !e.ctrlKey && !e.altKey && !e.metaKey && /^(Arrow| |Enter|Backspace)/.test(e.key)
+  return busy && !e.ctrlKey && !e.altKey && !e.metaKey && /^(Arrow| |Enter|Backspace|[hjkl]$)/.test(e.key)
 })
 
 var cursor = om.cursor({
   items: zones,
+  vim: true,
   enabled: function () { return !modalOpen() },
   activateKeys: [" "],
   activate: function (zone) {
@@ -177,7 +178,7 @@ om.onKey(function (e) {
   if (e.ctrlKey || e.altKey || e.metaKey || om.typing(e)) return false
   if (modalOpen()) {
     if (e.key === "Enter" || e.key === " " || e.key === "Escape") { dismiss(); return true }
-    if (/^Arrow/.test(e.key)) return true
+    if (/^(Arrow|[hjkl]$)/.test(e.key)) return true
     return false
   }
   if (e.key === "Escape" && picked) { setPicked(null); return true }
@@ -217,8 +218,8 @@ function dismiss() {
 
 function updateHints() {
   om.hints(picked
-    ? "←↑↓→ choose a spot  ·  Space/Enter drop  ·  Esc cancel"
-    : "←↑↓→ move  ·  Space pick up  ·  Enter check  ·  Backspace unplace  ·  C clear")
+    ? "hjkl/arrows choose a spot  ·  Space/Enter drop  ·  Esc cancel"
+    : "hjkl/arrows move  ·  Space pick up  ·  Enter check  ·  Backspace unplace  ·  C clear")
 }
 
 var dismissals = 0

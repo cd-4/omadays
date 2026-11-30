@@ -42,15 +42,15 @@ Add an entry to `list` in `host/games.js`, in the position you want its tab:
 | Field | Meaning |
 | --- | --- |
 | `id` | Unique, lowercase, letters and digits. Used for probe output names. |
-| `group` | A label shown before the first tab of a run of games, like `NYT`. Empty for none. |
+| `group` | A short label shown before the game's name in the list, like `NYT`. Empty for none. |
 | `shared` | An extra adapter layer injected before the game's own, like `nyt`. Empty for none. |
-| `name` | The tab label. Use the game's own name. |
+| `name` | The name in the list. Use the game's own name. |
 | `adapter` | The base name of the adapter files in `host/adapters/`. Usually the same as `id`. |
 | `url` | The page the tab opens. Must be `https://`. |
 | `hosts` | Domains the tab may navigate within; subdomains included. Links anywhere else open in the default browser. |
 
-Alt + 1…0 and Alt + - jump to the first eleven tabs; later games are reached
-with Tab.
+Alt + 1…0 and Alt + - jump to the first eleven games in the list (starred
+games come first); later games are reached with Tab.
 
 Then create `host/adapters/mygame.css` and `host/adapters/mygame.js`.
 
@@ -102,7 +102,7 @@ The adapter runs inside the page, before the site's own scripts, with `om`
 | `om.clickText(selector, /pattern/)` | Click the first visible match whose text matches. |
 | `om.visible(el)`, `om.typing(event)` | Helpers. |
 | `om.hints("…")` | The key hints shown in the popup's footer. |
-| `om.done(true)` | Puts a ✓ on the tab: today's puzzle is finished. |
+| `om.done(true)` | Puts a ✓ by the game: today's puzzle is finished. `om.done("lost")` puts a red ✗ instead, for a game that can be lost. |
 | `om.onShare = fn` | What Ctrl + Shift + C does: usually click the site's Share button. |
 | `om.adapterReady = true` | Set once setup is done (the probe checks it). |
 
@@ -113,11 +113,12 @@ Requirements:
   it under `om.cursor()`.
 - **Skip what's in the way:** splash screens, Play buttons, how-to-play and
   onboarding modals, ad interstitials. Leave results and stats alone.
-- **Don't use Tab, Shift + Tab, Alt + digits, Ctrl + R or Ctrl + Shift + C.**
+- **Don't use Tab, Shift + Tab, *, Alt + digits, Ctrl + R or Ctrl + Shift + C.**
   The popup owns them.
 - **Call `om.hints()`** with a short line of the game's keys, separated by ` · `.
 - **Call `om.done(true)`** when the results screen appears or the puzzle is
-  solved, and `om.done(false)` if it isn't.
+  solved, `om.done("lost")` if the game was lost, and `om.done(false)` if it
+  isn't over.
 - **Never start a timed round by itself.** Wait for the player to press a key.
 - **Treat the page as untrusted.** The host only accepts the messages
   `om.send` already builds, and shows hint text as plain text. Don't add new

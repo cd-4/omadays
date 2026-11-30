@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import QtQuick.Window
 import QtWebEngine
@@ -7,7 +8,7 @@ import "theme.js" as Theme
 // The Omadays popup. It runs in its own process (bin/omadays starts it with
 // qml6) so the Chromium engine behind the game pages never shares a process
 // with the Omarchy shell. Each game is its official page, loaded the first
-// time its tab is shown and kept alive after, with an adapter injected that
+// time it is shown and kept alive after, with an adapter injected that
 // recolors it to the Omarchy theme and gives it keyboard controls.
 //
 // Arguments after `--`: --plugin-dir=, --theme-dir=, --font=, --lang=,
@@ -30,6 +31,21 @@ Window {
   property var done: ({})
   property var hints: ({})
   property int current: 0
+  // Starred games, by id; they head the list. Kept in
+  // ~/.config/omadays/settings.ini.
+  property var favorites: ({})
+  // Game indices in list order: starred games first, each part in catalog
+  // order. Tab, Shift+Tab and Alt+1…0 follow it.
+  readonly property var order: {
+    var fav = [], rest = []
+    for (var i = 0; i < Games.list.length; i++) (favorites[Games.list[i].id] ? fav : rest).push(i)
+    return fav.concat(rest)
+  }
+  readonly property int favoriteCount: {
+    var n = 0
+    for (var i = 0; i < Games.list.length; i++) if (favorites[Games.list[i].id]) n++
+    return n
+  }
   property var strings: ({})
   property var fallbackStrings: ({})
 
@@ -210,8 +226,30 @@ Window {
   }
 
   function step(delta) {
-    var n = Games.list.length
-    open((root.current + delta + n) % n)
+    var n = root.order.length
+    var at = root.order.indexOf(root.current)
+    open(root.order[(at + delta + n) % n])
+  }
+
+  function toggleFavorite() {
+    var id = root.game.id
+    var f = Object.assign({}, root.favorites)
+    if (f[id]) delete f[id]
+    else f[id] = true
+    root.favorites = f
+    if (!root.probeDir) prefs.favorites = Object.keys(f).join(",")
+  }
+
+  Settings {
+    id: prefs
+    location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/omadays/settings.ini"
+    category: "omadays"
+    property string favorites: ""
+    Component.onCompleted: {
+      var f = {}
+      String(favorites).split(",").forEach(function(id) { if (Games.indexOf(id) >= 0) f[id] = true })
+      root.favorites = f
+    }
   }
 
   function currentView() {
@@ -226,12 +264,14 @@ Window {
     try { msg = JSON.parse(text) } catch (e) { return }
     if (!msg || typeof msg !== "object") return
     if (index !== root.current && msg.type !== "done" && msg.type !== "hints") return
-    if (msg.type === "tab") {
+    if (msg.type === "favorite") {
+      tabKeys.favoriteFromPage()
+    } else if (msg.type === "tab") {
       if (msg.delta === 1 || msg.delta === -1) tabKeys.fromPage(msg.delta)
       else if (typeof msg.index === "number" && msg.index >= 0 && msg.index < Games.list.length) root.open(Math.floor(msg.index))
     } else if (msg.type === "done") {
       var d = Object.assign({}, root.done)
-      d[index] = msg.value === true
+      d[index] = msg.value === "lost" ? "lost" : msg.value === true
       root.done = d
     } else if (msg.type === "hints") {
       var h = Object.assign({}, root.hints)
@@ -246,6 +286,7 @@ Window {
   TabKeys {
     id: tabKeys
     onStep: function(delta) { root.step(delta) }
+    onFavorite: root.toggleFavorite()
   }
   Shortcut { sequence: "Ctrl+R"; context: Qt.ApplicationShortcut; onActivated: { var v = root.currentView(); if (v) v.reload() } }
   Shortcut { sequence: "Alt+Home"; context: Qt.ApplicationShortcut; onActivated: { var v = root.currentView(); if (v) v.url = root.game.url } }
@@ -262,11 +303,11 @@ Window {
       Shortcut {
         sequence: "Alt+" + ((index + 1) % 10)
         context: Qt.ApplicationShortcut
-        onActivated: root.open(index)
+        onActivated: root.open(root.order[index])
       }
     }
   }
-  Shortcut { sequence: "Alt+-"; context: Qt.ApplicationShortcut; enabled: Games.list.length > 10; onActivated: root.open(10) }
+  Shortcut { sequence: "Alt+-"; context: Qt.ApplicationShortcut; enabled: Games.list.length > 10; onActivated: root.open(root.order[10]) }
 
   // --- engine ----------------------------------------------------------------
 
@@ -290,14 +331,14 @@ Window {
   // --- layout ----------------------------------------------------------------
 
   Rectangle {
-    id: header
-    anchors { left: parent.left; right: parent.right; top: parent.top }
-    height: 44
+    id: sidebar
+    anchors { left: parent.left; top: parent.top; bottom: footer.top }
+    width: 210
     color: root.pal.dark_background
 
     Text {
       id: brand
-      anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
+      anchors { left: parent.left; leftMargin: 16; top: parent.top; topMargin: 14 }
       textFormat: Text.PlainText
       text: "omadays"
       color: root.pal.accent
@@ -308,82 +349,97 @@ Window {
 
     ListView {
       id: tabs
-      anchors { left: brand.right; leftMargin: 16; right: parent.right; rightMargin: 12; top: parent.top; bottom: parent.bottom }
-      orientation: ListView.Horizontal
-      spacing: 2
+      anchors { left: parent.left; right: parent.right; top: brand.bottom; topMargin: 12; bottom: parent.bottom; bottomMargin: 8 }
       clip: true
-      interactive: false
-      currentIndex: root.current
+      boundsBehavior: Flickable.StopAtBounds
+      currentIndex: root.order.indexOf(root.current)
       highlightFollowsCurrentItem: false
-      model: Games.list.length
+      model: root.order.length
       onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
 
       delegate: Item {
         id: tab
         required property int index
-        readonly property var g: Games.list[index]
-        readonly property bool selected: index === root.current
-        readonly property bool firstOfGroup: g.group !== "" && (index === 0 || Games.list[index - 1].group !== g.group)
-        height: tabs.height
-        width: row.implicitWidth + 20
+        readonly property int gameIndex: root.order[index]
+        readonly property var g: Games.list[gameIndex]
+        readonly property bool selected: gameIndex === root.current
+        readonly property bool starred: root.favorites[g.id] === true
+        readonly property var result: root.done[gameIndex]
+        width: tabs.width
+        height: 32 + (gap.visible ? 9 : 0)
+
+        // A rule between the starred games and the rest.
+        Rectangle {
+          id: gap
+          visible: tab.index === root.favoriteCount && root.favoriteCount > 0
+          anchors { left: parent.left; leftMargin: 16; right: parent.right; rightMargin: 16; top: parent.top; topMargin: 4 }
+          height: 1
+          color: root.line
+        }
 
         Rectangle {
-          anchors { fill: parent; topMargin: 7; bottomMargin: 7 }
-          radius: 0
+          anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; bottom: parent.bottom; top: parent.top; topMargin: gap.visible ? 9 : 0 }
           color: tab.selected ? Theme.alpha(root.pal.foreground, 0.14) : (hover.hovered ? Theme.alpha(root.pal.foreground, 0.06) : "transparent")
           border.width: tab.selected ? 1 : 0
           border.color: Theme.alpha(root.pal.foreground, 0.3)
-        }
-
-        Row {
-          id: row
-          anchors.centerIn: parent
-          spacing: 6
 
           Text {
-            visible: tab.firstOfGroup
+            id: star
+            anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+            width: 12
+            textFormat: Text.PlainText
+            text: tab.starred ? "★" : ""
+            color: root.pal.yellow
+            font.family: root.fontFamily
+            font.pixelSize: 12
+          }
+          Text {
+            id: group
+            anchors { left: star.right; leftMargin: 6; verticalCenter: parent.verticalCenter }
+            width: 28
             textFormat: Text.PlainText
             text: tab.g.group
             color: root.pal.accent
             font.family: root.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: 10
             font.bold: true
-            anchors.verticalCenter: parent.verticalCenter
           }
           Text {
+            anchors { left: group.right; right: mark.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
             textFormat: Text.PlainText
+            elide: Text.ElideRight
             text: tab.g.name
             color: tab.selected ? root.fg : root.dim
             font.family: root.fontFamily
             font.pixelSize: 13
-            anchors.verticalCenter: parent.verticalCenter
           }
           Text {
-            visible: root.done[tab.index] === true
+            // ✓ for a finished puzzle, ✗ for a failed one.
+            id: mark
+            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
             textFormat: Text.PlainText
-            text: "✓"
-            color: root.pal.green
+            text: tab.result === "lost" ? "✗" : (tab.result === true ? "✓" : "")
+            color: tab.result === "lost" ? root.pal.red : root.pal.green
             font.family: root.fontFamily
-            font.pixelSize: 12
-            anchors.verticalCenter: parent.verticalCenter
+            font.pixelSize: 13
           }
         }
 
         HoverHandler { id: hover }
-        TapHandler { onTapped: root.open(tab.index) }
+        TapHandler { onTapped: root.open(tab.gameIndex) }
       }
     }
 
     Rectangle {
-      anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-      height: 1
+      anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+      width: 1
       color: root.line
     }
   }
 
   Item {
     id: stage
-    anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: footer.top }
+    anchors { left: sidebar.right; right: parent.right; top: parent.top; bottom: footer.top }
 
     Repeater {
       id: views

@@ -16,7 +16,8 @@ was mouse-only.
 | --- | --- |
 | Super + Ctrl + G | Show or hide the popup |
 | Tab / Shift + Tab | Next / previous game |
-| Alt + 1…0, Alt + - | Jump to a game |
+| * | Star the current game; starred games head the list |
+| Alt + 1…0, Alt + - | Jump to a game (by its place in the list) |
 | Ctrl + Shift + C | Share today's result (copies the site's share text) |
 | Ctrl + R | Reload the game |
 | Alt + Home / Alt + Left | Game's start page / back |
@@ -24,7 +25,9 @@ was mouse-only.
 Each game's own keys are shown in the popup's footer. Mouse-only games get an
 arrow-key cursor (arrows move, Space or Enter presses).
 
-A ✓ in the tab strip marks a puzzle you've finished today.
+The games are listed on the left. A ✓ marks a puzzle you've finished today,
+and a red ✗ one you've lost (Wordle, Connections). Stars are kept in
+`~/.config/omadays/settings.ini`.
 
 ## How it works
 

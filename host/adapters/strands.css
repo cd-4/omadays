@@ -8,6 +8,7 @@
   --bg-strands-hint: var(--om-accent) !important;
   --text-strands-hint: var(--om-accent) !important;
   --bg-strands-theme: var(--om-green) !important;
+  --strands-blue: var(--om-green) !important;
   --bg-spangram: var(--om-yellow) !important;
   --text-spangram: var(--om-yellow) !important;
   --text-strands-theme: var(--om-green) !important;
@@ -28,7 +29,7 @@
 [data-testid^="strands-letter-"][data-om-cursor] { outline: 2px solid var(--om-foreground) !important; outline-offset: 2px !important; box-shadow: none !important; }
 /* The word being typed: its path, before it is sent to the board. */
 [data-testid^="strands-letter-"][data-om-path] {
-  background: rgba(var(--om-accent-rgb), 0.25) !important;
+  background: color-mix(in srgb, var(--om-accent) 30%, var(--om-background)) !important;
   outline: 1px solid var(--om-accent) !important;
 }
 [data-testid^="strands-letter-"][data-om-path="last"] { outline-width: 2px !important; }
@@ -46,3 +47,7 @@
 
 /* The companion-article link in the toolbar leaves the game. */
 a[aria-label^="Forum"] { display: none !important; }
+
+/* The line through the word being typed (strands.js draws it). */
+svg[data-om-strands-line] { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; overflow: visible; }
+svg[data-om-strands-line] line { stroke: var(--om-accent); stroke-width: 8; stroke-linecap: butt; }

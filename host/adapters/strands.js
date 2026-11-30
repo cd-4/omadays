@@ -20,7 +20,12 @@ om.ready(function () {
     return list
   }
   function index(el) { return Number(String(el.getAttribute("data-testid")).slice(15)) }
-  function used(el) { return /strands-theme|spangram/.test(el.getAttribute("style") || "") }
+  // Found letters carry an inline background (theme words and the spangram
+  // each in their own color); so do the letters of the path being tapped,
+  // which are still free.
+  function used(el) {
+    return /background/.test(el.getAttribute("style") || "") && el.getAttribute("aria-pressed") !== "true"
+  }
   function pressed() { return letters().filter(function (el) { return el.getAttribute("aria-pressed") === "true" }) }
   function playing() { return letters().length > 0 }
 
@@ -51,12 +56,53 @@ om.ready(function () {
     return out
   }
 
+  // The typed word's path is drawn as lines between its letters, like the
+  // site's own line for a tapped path. The overlay sits outside the board
+  // (the site re-renders the board and must not find foreign nodes in it),
+  // so each segment runs from letter edge to letter edge and never covers a
+  // letter. It is redrawn on every tick to follow scrolling and resizing.
+  var SVG = "http://www.w3.org/2000/svg", overlay = null
+  function drawPath(path) {
+    if (!overlay || !document.contains(overlay)) {
+      overlay = document.createElementNS(SVG, "svg")
+      overlay.setAttribute("data-om-strands-line", "")
+      document.body.appendChild(overlay)
+    }
+    var boxes = []
+    path.forEach(function (n) {
+      var el = document.querySelector('[data-testid="strands-letter-' + n + '"]')
+      if (el) boxes.push(el.getBoundingClientRect())
+    })
+    var segments = []
+    for (var i = 1; i < boxes.length; i++) {
+      var a = boxes[i - 1], b = boxes[i]
+      var ax = a.left + a.width / 2, ay = a.top + a.height / 2
+      var bx = b.left + b.width / 2, by = b.top + b.height / 2
+      var dx = bx - ax, dy = by - ay, len = Math.sqrt(dx * dx + dy * dy)
+      if (!len) continue
+      var ux = dx / len, uy = dy / len
+      // Distance from a letter's center to its edge along the segment.
+      var ea = Math.min(a.width / 2 / (Math.abs(ux) || 1e-9), a.height / 2 / (Math.abs(uy) || 1e-9))
+      var eb = Math.min(b.width / 2 / (Math.abs(ux) || 1e-9), b.height / 2 / (Math.abs(uy) || 1e-9))
+      if (ea + eb >= len) continue
+      segments.push([ax + ux * ea, ay + uy * ea, bx - ux * eb, by - uy * eb])
+    }
+    while (overlay.childNodes.length > segments.length) overlay.removeChild(overlay.lastChild)
+    while (overlay.childNodes.length < segments.length) overlay.appendChild(document.createElementNS(SVG, "line"))
+    segments.forEach(function (sg, k) {
+      var line = overlay.childNodes[k]
+      line.setAttribute("x1", sg[0]); line.setAttribute("y1", sg[1])
+      line.setAttribute("x2", sg[2]); line.setAttribute("y2", sg[3])
+    })
+  }
+
   var typed = "", options = [], choice = 0
   function show() {
     letters().forEach(function (el) { el.removeAttribute("data-om-path") })
     options = paths(typed)
     if (choice >= options.length) choice = 0
     var path = options[choice] || []
+    drawPath(path)
     var grid = letters()
     path.forEach(function (n, i) {
       var el = grid.filter(function (x) { return index(x) === n })[0]
@@ -75,7 +121,10 @@ om.ready(function () {
     if (!queue.length) { running = false; return }
     running = true
     var el = document.querySelector('[data-testid="strands-letter-' + queue.shift() + '"]')
-    if (el) om.click(el)
+    // A plain click only: the board also acts on pointer events, so the
+    // full pointer sequence counted every word twice and ended the game at
+    // half the words.
+    if (el) el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }))
     setTimeout(drain, 90)
   }
 
@@ -102,6 +151,7 @@ om.ready(function () {
   // its buttons after every tap. The mark is put back on each tick.
   var at = -1
   function paint() {
+    drawPath(typed ? options[choice] || [] : [])
     letters().forEach(function (el) {
       var on = index(el) === at && !typed
       if (on && !el.hasAttribute("data-om-cursor")) el.setAttribute("data-om-cursor", "")
