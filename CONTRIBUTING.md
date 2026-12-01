@@ -71,6 +71,7 @@ from the current Omarchy theme. Each has an `-rgb` twin for `rgba()`:
 | `--om-accent`, `--om-selection`, `--om-muted` | Highlights, selected items, borders |
 | `--om-red`, `--om-yellow`, `--om-orange`, `--om-green`, `--om-cyan`, `--om-blue`, `--om-magenta` | States and categories |
 | `--om-font` | The theme's monospace font (already applied to all text) |
+| `--oma-on-<color>` | Text on a `<color>` fill: whichever of the theme's light or dark text contrasts better. Set for `green`, `yellow`, `accent`, `red`, `blue`, `magenta`, `cyan`, `orange`, `muted`, `lighter-background` and `selection`. |
 
 Keep game states consistent with the other games:
 
@@ -79,6 +80,14 @@ Keep game states consistent with the other games:
 - wrong, lives, errors: `--om-red`
 - absent, unused: `--om-lighter-background` or `--om-muted`
 - selected: `--om-selection` fill or `--om-accent`
+
+Exception: when a color *is* the clue, keep the game's own. Wordle's green
+and yellow tiles are what players compare and share, so its adapter keeps
+`#6aaa64` and `#c9b458` (with white letters) instead of the theme's colors.
+Theme everything around the clues, not the clues themselves.
+
+Put text on a colored fill in its `--oma-on-<color>`, never a fixed black
+or white: a theme's yellow can be light in one theme and dark in another.
 
 Guidelines:
 
@@ -90,6 +99,9 @@ Guidelines:
 - Hide ads, subscribe and app-download prompts, cookie banners and site
   headers that duplicate the popup's own chrome.
 - It must work with both dark and light themes (`html[data-om-mode="light"]`).
+  Watch for text the site leaves at its default black, and for white logos or
+  icons: both vanish in one of the two modes. Probe in a light theme too (see
+  step 5).
 
 ### 4. Make it keyboard-playable (`mygame.js`)
 
@@ -101,7 +113,7 @@ The adapter runs inside the page, before the site's own scripts, with `om`
 | `om.ready(fn)` | Run `fn` once the DOM exists. |
 | `om.every(ms, fn)` | A guarded interval; errors are recorded, not thrown. |
 | `om.onKey(fn)` | A keydown handler that runs before the site's. Return `true` when you used the key. |
-| `om.cursor({ items, enabled, activate, activateKeys, whileTyping })` | Arrow keys move a visible cursor between the elements `items()` returns; Enter or Space clicks. For click-only interfaces. |
+| `om.cursor({ items, enabled, activate, activateKeys, whileTyping, vim })` | Arrow keys move a visible cursor between the elements `items()` returns; Enter or Space clicks. With `vim: true`, h/j/k/l move too. For click-only interfaces. |
 | `om.click(el)` | A full pointer, mouse and click sequence, for frameworks that ignore a bare `click()`. |
 | `om.press(key, opts)` | A synthetic keydown and keyup the site receives and adapters skip. |
 | `om.clickText(selector, /pattern/)` | Click the first visible match whose text matches. |
@@ -159,6 +171,14 @@ it settles. Dispatch events on `window`, not with `om.press`:
 
 Then `tests/probe.sh mygame tests/out 7000 3000` also saves
 `mygame-after.png` and `mygame-after.json`, taken 3 seconds after the steps.
+
+To check a light theme, point the probe at one:
+
+```bash
+mkdir -p /tmp/light/omarchy/current/theme
+cp /usr/share/omarchy/themes/flexoki-light/colors.toml /tmp/light/omarchy/current/theme/
+XDG_STATE_HOME=/tmp/light tests/probe.sh mygame tests/out
+```
 
 Probes use an off-the-record profile, so they never touch your real progress.
 Don't finish a real puzzle in a probe, and never log in from one.
