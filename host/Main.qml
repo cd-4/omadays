@@ -28,6 +28,7 @@ Window {
   property string paletteText: ""
   property string paletteJson: Theme.serialize(pal, fontFamily)
   property var opened: ({})
+  property double lastExternal: 0
   property var done: ({})
   property var hints: ({})
   property int current: 0
@@ -82,6 +83,16 @@ Window {
   // Translations are flat JSON catalogs in ../i18n, the same files the shell
   // side reads. A language without a catalog, or a key missing from one,
   // falls back to the base language and then to English.
+  // Hands a link from a game page to the default browser: web addresses only,
+  // and at most one a second, so a page cannot flood the desktop with tabs.
+  function openExternal(url) {
+    if (!Games.external(url)) return
+    var now = Date.now()
+    if (now - lastExternal < 1000) return
+    lastExternal = now
+    Qt.openUrlExternally(url)
+  }
+
   function t(key) {
     var s = strings[key]
     if (typeof s !== "string") s = fallbackStrings[key]
@@ -521,13 +532,15 @@ Window {
               if (request.navigationType === WebEngineNavigationRequest.LinkClickedNavigation
                   && !Games.allows(slot.g, request.url)) {
                 request.reject()
-                Qt.openUrlExternally(request.url)
+                root.openExternal(request.url)
               }
             }
 
+            // Only a click may send a popup to the browser; a script calling
+            // window.open on its own is dropped.
             onNewWindowRequested: function(request) {
               if (Games.allows(slot.g, request.requestedUrl)) web.url = request.requestedUrl
-              else Qt.openUrlExternally(request.requestedUrl)
+              else if (request.userInitiated) root.openExternal(request.requestedUrl)
             }
 
             onPermissionRequested: function(permission) { permission.deny() }

@@ -47,6 +47,13 @@ function indexOf(id) {
   return -1
 }
 
+// True when `url` is a web address that may go to the default browser. Every
+// other scheme (file:, mailto:, steam:, ...) would reach whatever app is
+// registered for it, so a game page never gets to open one.
+function external(url) {
+  return /^https?:\/\/[^\/\s?#]+/i.test(String(url || ""))
+}
+
 // True when `url` is on one of the game's own sites (or a subdomain of one).
 function allows(game, url) {
   var match = /^https:\/\/([^\/:?#]+)/i.exec(String(url || ""))

@@ -40,6 +40,17 @@ TestCase {
     verify(!Games.allows(nyt, "javascript:alert(1)"))
   }
 
+  function test_external_only_web_addresses() {
+    verify(Games.external("https://example.com/page"))
+    verify(Games.external("http://example.com"))
+    verify(!Games.external("file:///etc/passwd"))
+    verify(!Games.external("mailto:someone@example.com"))
+    verify(!Games.external("steam://run/1"))
+    verify(!Games.external("javascript:alert(1)"))
+    verify(!Games.external("https:///nohost"))
+    verify(!Games.external(""))
+  }
+
   function test_every_game_has_https_url_on_its_hosts() {
     compare(Games.list.length, 11)
     for (var i = 0; i < Games.list.length; i++)
